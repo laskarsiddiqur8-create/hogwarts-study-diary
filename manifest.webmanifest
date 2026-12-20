@@ -16,7 +16,7 @@
   ],
   "icons": [
     {
-      "src": "./icons/diary.svg",
+      "src": "icons/diary.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
