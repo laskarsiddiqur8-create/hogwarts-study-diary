@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Hogwarts Study Diary</title>
+    <meta name="theme-color" content="#2b1810">
+    <meta name="description" content="A private, vintage-inspired study diary and personal journal.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icons/diary.svg" type="image/svg+xml">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Classic Wizarding & Handwritten Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           THEME VARIABLES (HOGWARTS HOUSES)
+           ========================================= */
+        :root {
+            --house-primary: #740001;      /* Gryffindor Crimson */
+            --house-secondary: #d3a625;    /* Gryffindor Gold */
+            --house-dark: #4a0000;
+            --house-glow: rgba(211, 166, 37, 0.35);
+            --leather-bg: #2b1810;
+            --leather-border: #1a0d08;
+            --parchment-light: #f6ebd4;
+            --parchment-mid: #ebd9b4;
+            --parchment-dark: #d9c08c;
+            --ink-color: #2c1e16;
+            --ink-muted: #66503c;
+        }
+
+        [data-house="slytherin"] {
+            --house-primary: #1a472a;
+            --house-secondary: #aaaaaa;
+            --house-dark: #0e2918;
+            --house-glow: rgba(42, 138, 78, 0.35);
+        }
+
+        [data-house="ravenclaw"] {
+            --house-primary: #0e1a40;
+            --house-secondary: #c59b5f;
+            --house-dark: #070d24;
+            --house-glow: rgba(197, 155, 95, 0.35);
+        }
+
+        [data-house="hufflepuff"] {
+            --house-primary: #b58900;
+            --house-secondary: #2b241d;
+            --house-dark: #755800;
+            --house-glow: rgba(236, 185, 57, 0.35);
+        }
+
+        /* =========================================
+           BASE & BACKGROUND STYLING
+           ========================================= */
+        * { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { overscroll-behavior-y: contain; }
+        button, input, textarea, select { touch-action: manipulation; }
+        input, textarea, select { font-size: 16px; }
+        @media (max-width: 640px) {
+            .book-cover { padding: 8px !important; }
+            #viewDaily { overflow: visible; }
+            .parchment-page { padding: 1rem !important; }
+            #privacyVeil .book-cover { padding: 1.5rem !important; }
+        }
+
+        body {
+            font-family: 'EB Garamond', Georgia, serif;
+            background-color: #120d0a;
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(116, 0, 1, 0.18), transparent 45%),
+                radial-gradient(circle at 80% 80%, rgba(211, 166, 37, 0.12), transparent 45%),
+                radial-gradient(ellipse at center, #241913 0%, #0f0a07 100%);
+            color: var(--ink-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-magic {
+            font-family: 'Cinzel Decorative', serif;
+        }
+
+        .font-heading {
+            font-family: 'Cinzel', serif;
+        }
+
+        .font-handwriting {
+            font-family: 'Caveat', cursive;
+        }
+
+        /* =========================================
+           LEATHER BOOK COVER & OPEN SPREAD
+           ========================================= */
+        .book-cover {
+            background: linear-gradient(145deg, #3a2117 0%, #24130c 50%, #190d08 100%);
+            border: 3px solid #4a2e1b;
+            box-shadow: 
+                0 25px 60px rgba(0, 0, 0, 0.85),
+                0 0 35px var(--house-glow),
+                inset 0 0 25px rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        /* Subtle corner brass plates */
+        .brass-corner {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border: 3px solid var(--house-secondary);
+            pointer-events: none;
+            opacity: 0.75;
+            z-index: 20;
+        }
+        .brass-tl { top: 8px; left: 8px; border-right: none; border-bottom: none; border-top-left-radius: 6px; }
+        .brass-tr { top: 8px; right: 8px; border-left: none; border-bottom: none; border-top-right-radius: 6px; }
+        .brass-bl { bottom: 8px; left: 8px; border-right: none; border-top: none; border-bottom-left-radius: 6px; }
+        .brass-br { bottom: 8px; right: 8px; border-left: none; border-top: none; border-bottom-right-radius: 6px; }
+
+        /* Parchment Page Surface */
+        .parchment-page {
+            background-color: var(--parchment-light);
+            background-image: 
+                radial-gradient(ellipse at top left, rgba(255, 250, 235, 0.7), transparent 60%),
+                radial-gradient(ellipse at bottom right, rgba(168, 130, 74, 0.28), transparent 65%),
+                linear-gradient(180deg, rgba(235, 217, 180, 0.3) 0%, rgba(246, 235, 212, 0.2) 50%, rgba(217, 192, 140, 0.35) 100%);
+            position: relative;
+            box-shadow: inset 0 0 40px rgba(120, 82, 38, 0.25);
+        }
+
+        /* Book Spine Shadow for Desktop Two-Page Spread */
+        @media (min-width: 1024px) {
+            .page-left {
+                border-top-left-radius: 10px;
+                border-bottom-left-radius: 10px;
+                border-right: 1px solid rgba(92, 61, 30, 0.35);
+                box-shadow: 
+                    inset -24px 0 32px -18px rgba(45, 26, 12, 0.45),
+                    inset 0 0 35px rgba(120, 82, 38, 0.22);
+            }
+            .page-right {
+                border-top-right-radius: 10px;
+                border-bottom-right-radius: 10px;
+                border-left: 1px solid rgba(92, 61, 30, 0.2);
+                box-shadow: 
+                    inset 24px 0 32px -18px rgba(45, 26, 12, 0.45),
+                    inset 0 0 35px rgba(120, 82, 38, 0.22);
+            }
+        }
+
+        /* Ruled Diary Lined Paper */
+        .lined-parchment {
+            background-color: transparent;
+            background-image: repeating-linear-gradient(
+                transparent,
+                transparent 31px,
+                rgba(110, 79, 48, 0.28) 31px,
+                rgba(110, 79, 48, 0.28) 32px
+            );
+            line-height: 32px;
+            padding-top: 2px;
+            resize: vertical;
+        }
+
+        .lined-parchment:focus {
+            outline: none;
+            background-image: repeating-linear-gradient(
+                transparent,
+                transparent 31px,
+                rgba(116, 0, 1, 0.32) 31px,
+                rgba(116, 0, 1, 0.32) 32px
+            );
+        }
+
+        /* =========================================
+           MAGICAL UI ELEMENTS
+           ========================================= */
+        .house-accent-bg {
+            background-color: var(--house-primary);
+            color: #fdf6e3;
+        }
+
+        .house-accent-text {
+            color: var(--house-primary);
+        }
+
+        .house-border {
+            border-color: var(--house-secondary);
+        }
+
+        /* Ribbon Bookmark Tabs */
+        .ribbon-tab {
+            background: linear-gradient(180deg, var(--house-primary) 0%, var(--house-dark) 100%);
+            color: #f8edd6;
+            border: 1px solid var(--house-secondary);
+            border-bottom: none;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+        .ribbon-tab:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.15);
+        }
+        .ribbon-tab.active {
+            background: linear-gradient(180deg, var(--house-secondary) 0%, #9c7518 100%);
+            color: #1f130a;
+            font-weight: 700;
+            transform: translateY(-3px);
+        }
+
+        /* Wax Seal Button */
+        .wax-seal {
+            background: radial-gradient(circle at 35% 35%, #b81d24 0%, var(--house-primary) 55%, var(--house-dark) 100%);
+            box-shadow: 
+                0 6px 14px rgba(0, 0, 0, 0.45),
+                inset 0 2px 5px rgba(255, 255, 255, 0.3),
+                inset 0 -3px 6px rgba(0, 0, 0, 0.5);
+            border: 2px dashed rgba(255, 224, 150, 0.45);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+        .wax-seal:hover {
+            transform: scale(1.06) rotate(-2deg);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55), 0 0 15px var(--house-glow);
+        }
+        .wax-seal:active {
+            transform: scale(0.95);
+        }
+
+        /* Page Turn Fade Animation */
+        @keyframes pageTurn {
+            0% { opacity: 0.35; transform: scale(0.99); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-page-turn {
+            animation: pageTurn 0.35s ease-out;
+        }
+
+        /* Custom Scrollbar for Parchment */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(92, 61, 30, 0.12);
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(110, 79, 48, 0.45);
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--house-primary);
+        }
+
+        /* Subtle Floating Dust Particles */
+        .magic-dust {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .spark {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffe799 0%, rgba(211, 166, 37, 0) 70%);
+            animation: floatSpark linear infinite;
+            opacity: 0;
+        }
+        @keyframes floatSpark {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            20% { opacity: 0.7; }
+            80% { opacity: 0.5; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body data-house="gryffindor" class="antialiased selection:bg-amber-800 selection:text-amber-50">
+
+    <!-- Floating Golden Magic Dust Background -->
+    <div id="magicDust" class="magic-dust" aria-hidden="true"></div>
+
+    <!-- =========================================
+         PRIVACY COVER ("MISCHIEF MANAGED" LOCK)
+         ========================================= -->
+    <div id="privacyVeil" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0f0906]/95 backdrop-blur-md">
+        <div class="book-cover max-w-lg w-full rounded-2xl p-8 sm:p-10 text-center text-amber-100 relative">
+            <div class="brass-corner brass-tl"></div><div class="brass-corner brass-tr"></div>
+            <div class="brass-corner brass-bl"></div><div class="brass-corner brass-br"></div>
+            <div class="mx-auto w-20 h-20 rounded-full border-2 border-amber-400/70 flex items-center justify-center mb-5 bg-amber-950/50 shadow-lg">
+                <span class="text-4xl" aria-hidden="true">✦</span>
+            </div>
+            <p class="font-heading text-xs uppercase tracking-[0.3em] text-amber-400/90 mb-2">Private • Stored on this device</p>
+            <h1 id="gateTitle" class="font-magic text-2xl sm:text-3xl text-amber-200 mb-3">Mischief Managed</h1>
+            <p id="gateDescription" class="text-amber-100/80 italic text-lg mb-6 leading-relaxed">Your parchment is sealed. Enter your password to open it.</p>
+            <form id="unlockForm" onsubmit="unlockDiary(event)" class="space-y-3 max-w-sm mx-auto">
+                <label for="diaryPassword" class="block text-left text-xs font-heading text-amber-200">Diary password</label>
+                <input id="diaryPassword" type="password" autocomplete="current-password" minlength="8" required
+                    class="w-full rounded-lg border border-amber-400/50 bg-[#120b07] px-4 py-3 text-amber-50 placeholder-amber-200/40 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                    placeholder="Enter your password">
+                <div id="confirmPasswordWrap" class="hidden text-left">
+                    <label for="diaryPasswordConfirm" class="block text-xs font-heading text-amber-200 mb-1">Confirm password</label>
+                    <input id="diaryPasswordConfirm" type="password" autocomplete="new-password" minlength="8"
+                        class="w-full rounded-lg border border-amber-400/50 bg-[#120b07] px-4 py-3 text-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                        placeholder="Enter it again">
+                </div>
+                <p id="gateHint" class="text-xs text-amber-200/65 text-left">Use at least 8 characters. Your password cannot be recovered if you forget it.</p>
+                <p id="gateError" role="alert" class="hidden text-sm text-red-300"></p>
+                <button id="gateSubmit" type="submit" class="wax-seal px-7 py-3.5 rounded-full font-heading text-sm tracking-wider text-amber-50 cursor-pointer w-full">
+                    ✦ Unlock My Diary ✦
+                </button>
+            </form>
+            <p class="mt-5 text-[11px] text-amber-200/50">Your password is not sent anywhere. Keep a separate backup of your diary.</p>
+        </div>
+    </div>
+
+    <!-- =========================================
+         MAIN APP CONTAINER
+         ========================================= -->
+    <div class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+        <!-- TOP MAGICAL HEADER & CONTROLS -->
+        <header class="flex flex-col md:flex-row items-center justify-between gap-4 mb-5 text-amber-100">
+            <div class="flex items-center gap-3 text-center md:text-left">
+                <!-- Quill Icon SVG -->
+                <div class="w-11 h-11 rounded-full border border-amber-400/60 bg-amber-950/60 flex items-center justify-center shrink-0 shadow-md">
+                    <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"></path>
+                        <line x1="16" y1="8" x2="2" y2="22"></line>
+                        <line x1="17.5" y1="15" x2="9" y2="15"></line>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-magic text-xl sm:text-2xl lg:text-3xl text-amber-200 tracking-wide">
+                        The Hogwarts Study Diary
+                    </h1>
+                    <p class="text-xs sm:text-sm text-amber-200/75 italic">
+                        Daily Chronicles of Potions, Arithmancy, Charms &amp; Personal Thoughts
+                    </p>
+                </div>
+            </div>
+
+            <!-- House Selector & Lock Controls -->
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-1.5 bg-[#1f130d]/90 border border-amber-500/30 rounded-full px-3 py-1.5">
+                    <span class="text-xs font-heading text-amber-300/90 mr-1 hidden sm:inline">House:</span>
+                    <button onclick="setHouse('gryffindor')" title="Gryffindor" class="w-6 h-6 rounded-full bg-[#740001] border-2 border-[#d3a625] hover:scale-110 transition cursor-pointer" aria-label="Gryffindor Theme"></button>
+                    <button onclick="setHouse('slytherin')" title="Slytherin" class="w-6 h-6 rounded-full bg-[#1a472a] border-2 border-[#aaaaaa] hover:scale-110 transition cursor-pointer" aria-label="Slytherin Theme"></button>
+                    <button onclick="setHouse('ravenclaw')" title="Ravenclaw" class="w-6 h-6 rounded-full bg-[#0e1a40] border-2 border-[#c59b5f] hover:scale-110 transition cursor-pointer" aria-label="Ravenclaw Theme"></button>
+                    <button onclick="setHouse('hufflepuff')" title="Hufflepuff" class="w-6 h-6 rounded-full bg-[#ecb939] border-2 border-[#372e29] hover:scale-110 transition cursor-pointer" aria-label="Hufflepuff Theme"></button>
+                </div>
+
+                <button onclick="lockDiary()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#2b1810] hover:bg-[#3d2318] border border-amber-500/40 text-amber-200 text-xs font-heading tracking-wider transition cursor-pointer shadow">
+                    <span>🪄</span>
+                    <span>Mischief Managed</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- RIBBON BOOKMARK NAVIGATION TABS -->
+        <nav class="flex items-end justify-center sm:justify-start gap-2 px-4 sm:px-8 -mb-1 relative z-20">
+            <button id="tabDaily" onclick="switchView('daily')" class="ribbon-tab active px-4 sm:px-6 py-2 rounded-t-xl font-heading text-xs sm:text-sm tracking-wider cursor-pointer shadow">
+                📖 Daily Diary
+            </button>
+            <button id="tabAnalytics" onclick="switchView('analytics')" class="ribbon-tab px-4 sm:px-6 py-2 rounded-t-xl font-heading text-xs sm:text-sm tracking-wider cursor-pointer shadow">
+                ⏳ Study Insights
+            </button>
+            <button id="tabArchives" onclick="switchView('archives')" class="ribbon-tab px-4 sm:px-6 py-2 rounded-t-xl font-heading text-xs sm:text-sm tracking-wider cursor-pointer shadow">
+                📜 Past Pages
+            </button>
+        </nav>
+
+        <!-- =========================================
+             LEATHER-BOUND DIARY BOOK FRAME
+             ========================================= -->
+        <main class="book-cover rounded-2xl p-2.5 sm:p-4 lg:p-5">
+            <!-- Decorative Brass Corners -->
+            <div class="brass-corner brass-tl"></div>
+            <div class="brass-corner brass-tr"></div>
+            <div class="brass-corner brass-bl"></div>
+            <div class="brass-corner brass-br"></div>
+
+            <!-- =========================================
+                 VIEW 1: DAILY OPEN-BOOK DIARY SPREAD
+                 ========================================= -->
+            <section id="viewDaily" class="grid grid-cols-1 lg:grid-cols-2 rounded-xl overflow-hidden shadow-inner">
+
+                <!-- LEFT PAGE: THE SCHOLAR'S LEDGER (SUBJECTS, TIMERS & TASKS) -->
+                <div class="parchment-page page-left p-5 sm:p-7 lg:p-8 flex flex-col justify-between">
+                    <div>
+                        <!-- Date Navigation Header -->
+                        <div class="flex items-center justify-between border-b-2 border-amber-900/25 pb-3 mb-5">
+                            <button onclick="changeDate(-1)" class="p-2 rounded-lg hover:bg-amber-900/10 text-amber-950 transition cursor-pointer" title="Previous Page">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                            </button>
+
+                            <div class="text-center">
+                                <div class="flex items-center justify-center gap-2">
+                                    <h2 id="displayDateTitle" class="font-heading font-bold text-lg sm:text-xl text-amber-950"></h2>
+                                </div>
+                                <div class="flex items-center justify-center gap-2 mt-0.5">
+                                    <input type="date" id="datePicker" onchange="jumpToDate(this.value)" class="bg-transparent text-xs font-heading text-amber-900/75 cursor-pointer focus:outline-none">
+                                    <button id="btnToday" onclick="goToToday()" class="hidden text-[11px] font-heading px-2 py-0.5 rounded bg-amber-900/15 hover:bg-amber-900/25 text-amber-950 cursor-pointer">
+                                        Today
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button onclick="changeDate(1)" class="p-2 rounded-lg hover:bg-amber-900/10 text-amber-950 transition cursor-pointer" title="Next Page">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+
+                        <!-- Daily Study Summary Banner & O.W.L. Grade -->
+                        <div class="bg-amber-900/10 border border-amber-900/20 rounded-xl p-4 mb-5">
+                            <div class="flex items-center justify-between gap-3 mb-2">
+                                <div>
+                                    <p class="text-xs font-heading uppercase tracking-wider text-amber-900/80">Total Study Time Today</p>
+                                    <p id="totalStudyDisplay" class="font-heading text-2xl sm:text-3xl font-bold house-accent-text">0h 00m</p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-[11px] font-heading uppercase tracking-wider text-amber-900/75 block">O.W.L. Rank</span>
+                                    <span id="owlGradeBadge" class="inline-block mt-0.5 px-3 py-1 rounded-full text-xs font-heading font-bold house-accent-bg shadow-sm">
+                                        T — Troll
+                                    </span>
+                                </div>
+                            </div>
+                            <!-- Progress bar toward Daily Goal -->
+                            <div class="w-full h-2.5 bg-amber-950/15 rounded-full overflow-hidden mb-1.5">
+                                <div id="studyGoalBar" class="h-full house-accent-bg transition-all duration-500 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-xs text-amber-900/80">
+                                <span>Daily Goal: <strong id="goalLabel">6h</strong></span>
+                                <button onclick="openGoalModal()" class="underline hover:text-amber-950 cursor-pointer">Change Goal</button>
+                            </div>
+                        </div>
+
+                        <!-- Active Time-Turner Timer Banner (Visible when timer runs) -->
+                        <div id="activeTimerBanner" class="hidden mb-5 p-3.5 rounded-xl bg-[#2b1810] text-amber-100 border border-amber-400/50 shadow-md flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-xl animate-pulse">⏳</span>
+                                <div>
+                                    <p class="text-[11px] font-heading uppercase tracking-wider text-amber-300">Time-Turner Active</p>
+                                    <p class="text-sm font-semibold">Studying <span id="timerSubjectName" class="text-amber-200"></span></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="timerClockDisplay" class="font-mono text-lg font-bold text-amber-300">00:00</span>
+                                <button onclick="stopAndSaveTimer()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-amber-950 font-heading text-xs font-bold cursor-pointer transition">
+                                    Stop &amp; Log
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Subject Study Ledger -->
+                        <div class="mb-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-heading font-bold text-base text-amber-950 flex items-center gap-2">
+                                    <span>⚗️</span> Study Ledger (Subjects)
+                                </h3>
+                                <button onclick="openAddSubjectModal()" class="text-xs font-heading px-2.5 py-1 rounded-lg border border-amber-900/30 hover:bg-amber-900/10 text-amber-950 transition cursor-pointer">
+                                    + Add Subject
+                                </button>
+                            </div>
+
+                            <!-- Subjects List Container -->
+                            <div id="subjectsContainer" class="space-y-3">
+                                <!-- Rendered via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Daily Quests / Tasks Checklist -->
+                        <div class="mb-4">
+                            <h3 class="font-heading font-bold text-base text-amber-950 flex items-center gap-2 mb-2.5">
+                                <span>📜</span> Daily Quests &amp; Homework
+                            </h3>
+                            <form onsubmit="addTask(event)" class="flex gap-2 mb-3">
+                                <input id="newTaskInput" type="text" placeholder="Write a task (e.g., Revise Thermodynamics)..." 
+                                    class="flex-1 bg-amber-50/60 border border-amber-900/25 rounded-lg px-3 py-2 text-sm text-amber-950 placeholder-amber-900/50 focus:outline-none focus:border-amber-800">
+                                <button type="submit" class="px-3.5 py-2 rounded-lg house-accent-bg font-heading text-xs font-semibold cursor-pointer hover:brightness-110 transition">
+                                    Add
+                                </button>
+                            </form>
+                            <ul id="tasksList" class="space-y-2 max-h-44 overflow-y-auto pr-1">
+                                <!-- Rendered via JS -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Left Page Footer -->
+                    <div class="pt-3 border-t border-amber-900/20 flex items-center justify-between text-xs text-amber-900/70 italic">
+                        <span>Page I — The Scholar's Ledger</span>
+                        <span id="autoSaveStatus">Quill ink dry &amp; saved</span>
+                    </div>
+                </div>
+
+                <!-- RIGHT PAGE: PERSONAL DIARY PARCHMENT -->
+                <div class="parchment-page page-right p-5 sm:p-7 lg:p-8 flex flex-col justify-between border-t-2 lg:border-t-0 border-amber-900/25">
+                    <div>
+                        <!-- Header & Mood Selector -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-amber-900/25 pb-3 mb-5">
+                            <div>
+                                <h3 class="font-heading font-bold text-lg text-amber-950 flex items-center gap-2">
+                                    <span>🪶</span> Dear Diary...
+                                </h3>
+                                <p class="text-xs text-amber-900/75 italic">Pour your thoughts, dreams &amp; reflections onto the parchment</p>
+                            </div>
+                            <!-- Mood / Potion Aura -->
+                            <div class="flex items-center gap-1.5" id="moodSelector">
+                                <button onclick="setMood('Felix Felicis ✨')" data-mood="Felix Felicis ✨" title="Joyful / Lucky (Felix Felicis)" class="mood-btn w-8 h-8 rounded-full border border-amber-900/25 flex items-center justify-center text-base hover:scale-110 transition cursor-pointer">✨</button>
+                                <button onclick="setMood('Focused 🦉')" data-mood="Focused 🦉" title="Focused & Determined" class="mood-btn w-8 h-8 rounded-full border border-amber-900/25 flex items-center justify-center text-base hover:scale-110 transition cursor-pointer">🦉</button>
+                                <button onclick="setMood('Peaceful 🌙')" data-mood="Peaceful 🌙" title="Calm & Peaceful" class="mood-btn w-8 h-8 rounded-full border border-amber-900/25 flex items-center justify-center text-base hover:scale-110 transition cursor-pointer">🌙</button>
+                                <button onclick="setMood('Tired 🕯️')" data-mood="Tired 🕯️" title="Tired / Low Energy" class="mood-btn w-8 h-8 rounded-full border border-amber-900/25 flex items-center justify-center text-base hover:scale-110 transition cursor-pointer">🕯️</button>
+                                <button onclick="setMood('Stressed ⚡')" data-mood="Stressed ⚡" title="Overwhelmed / Stressed" class="mood-btn w-8 h-8 rounded-full border border-amber-900/25 flex items-center justify-center text-base hover:scale-110 transition cursor-pointer">⚡</button>
+                            </div>
+                        </div>
+
+                        <!-- Current Mood Display & Chapter Title -->
+                        <div class="mb-4 flex flex-col sm:flex-row gap-3">
+                            <input id="entryTitle" type="text" oninput="saveCurrentEntry()" placeholder="Give today's chapter a title (e.g., The Day I Conquered Calculus)..." 
+                                class="flex-1 bg-transparent border-b border-amber-900/30 py-1.5 font-handwriting text-2xl text-amber-950 placeholder-amber-900/45 focus:outline-none focus:border-amber-800">
+                            <div class="flex items-center gap-1.5 text-xs font-heading text-amber-900/80 shrink-0">
+                                <span>Aura:</span>
+                                <span id="currentMoodText" class="font-bold house-accent-text">Focused 🦉</span>
+                            </div>
+                        </div>
+
+                        <!-- Lined Diary Writing Area -->
+                        <div class="mb-5">
+                            <textarea id="diaryText" rows="11" oninput="saveCurrentEntry()" 
+                                placeholder="Write freely about your day... What went well in Chemistry, Physics, or Math? What made you smile? What do you want to improve tomorrow?"
+                                class="lined-parchment w-full font-handwriting text-xl sm:text-2xl text-amber-950 placeholder-amber-900/40 px-2"></textarea>
+                        </div>
+
+                        <!-- Pensieve Memory & Tomorrow's Intention -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                            <div class="bg-amber-900/5 border border-amber-900/20 rounded-xl p-3">
+                                <label class="block font-heading text-xs font-bold text-amber-950 mb-1">
+                                    🔮 Pensieve Highlight (Best Moment)
+                                </label>
+                                <input id="pensieveHighlight" type="text" oninput="saveCurrentEntry()" placeholder="One memory worth keeping..." 
+                                    class="w-full bg-transparent text-sm text-amber-950 placeholder-amber-900/45 focus:outline-none">
+                            </div>
+                            <div class="bg-amber-900/5 border border-amber-900/20 rounded-xl p-3">
+                                <label class="block font-heading text-xs font-bold text-amber-950 mb-1">
+                                    🌟 Tomorrow's Main Spell (Priority)
+                                </label>
+                                <input id="tomorrowPriority" type="text" oninput="saveCurrentEntry()" placeholder="One thing to focus on next..." 
+                                    class="w-full bg-transparent text-sm text-amber-950 placeholder-amber-900/45 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Wax Seal Action Bar & Footer -->
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                            <button onclick="copySummaryToClipboard()" class="text-xs font-heading px-3 py-2 rounded-lg border border-amber-900/30 hover:bg-amber-900/10 text-amber-950 transition cursor-pointer flex items-center gap-1.5">
+                                📋 Copy Today's Summary
+                            </button>
+
+                            <button onclick="sealPageEffect()" class="wax-seal px-5 py-2.5 rounded-full font-heading text-xs sm:text-sm tracking-wider text-amber-50 cursor-pointer flex items-center gap-2">
+                                <span>Wax Seal &amp; Save</span>
+                                <span>✦</span>
+                            </button>
+                        </div>
+
+                        <div class="pt-3 border-t border-amber-900/20 flex items-center justify-between text-xs text-amber-900/70 italic">
+                            <span id="wordCountDisplay">0 words inscribed</span>
+                            <span>Page II — Personal Chronicles</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================
+                 VIEW 2: STUDY INSIGHTS & ANALYTICS
+                 ========================================= -->
+            <section id="viewAnalytics" class="hidden parchment-page rounded-xl p-6 sm:p-8 animate-page-turn">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-amber-900/25 pb-4 mb-6">
+                    <div>
+                        <h2 class="font-magic text-xl sm:text-2xl text-amber-950">The Marauder's Study Chart</h2>
+                        <p class="text-sm text-amber-900/75 italic">Your magical dedication tracked across every subject and parchment</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="document.getElementById('backupImportInput').click()" class="px-4 py-2 rounded-lg border border-amber-900/30 text-amber-950 font-heading text-xs tracking-wider cursor-pointer hover:bg-amber-900/10 transition">
+                            ⬆ Import Backup
+                        </button>
+                        <button onclick="exportDiaryJSON()" class="px-4 py-2 rounded-lg house-accent-bg font-heading text-xs tracking-wider cursor-pointer hover:brightness-110 transition">
+                            ⬇ Export Diary Backup
+                        </button>
+                        <input id="backupImportInput" type="file" accept=".json,application/json" class="hidden" onchange="importDiaryBackup(event)">
+                    </div>
+                </div>
+
+                <!-- Top KPI Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-amber-900/10 border border-amber-900/20 rounded-xl p-4 text-center">
+                        <p class="text-xs font-heading uppercase text-amber-900/75">Total Hours Logged</p>
+                        <p id="statTotalHours" class="font-heading text-2xl sm:text-3xl font-bold house-accent-text mt-1">0h</p>
+                    </div>
+                    <div class="bg-amber-900/10 border border-amber-900/20 rounded-xl p-4 text-center">
+                        <p class="text-xs font-heading uppercase text-amber-900/75">Pages Written</p>
+                        <p id="statTotalDays" class="font-heading text-2xl sm:text-3xl font-bold house-accent-text mt-1">0</p>
+                    </div>
+                    <div class="bg-amber-900/10 border border-amber-900/20 rounded-xl p-4 text-center">
+                        <p class="text-xs font-heading uppercase text-amber-900/75">Top Subject</p>
+                        <p id="statTopSubject" class="font-heading text-lg sm:text-xl font-bold house-accent-text mt-2 truncate">—</p>
+                    </div>
+                    <div class="bg-amber-900/10 border border-amber-900/20 rounded-xl p-4 text-center">
+                        <p class="text-xs font-heading uppercase text-amber-900/75">Daily Average</p>
+                        <p id="statDailyAvg" class="font-heading text-2xl sm:text-3xl font-bold house-accent-text mt-1">0h 0m</p>
+                    </div>
+                </div>
+
+                <!-- Subject Breakdown Bars -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-amber-50/40 border border-amber-900/20 rounded-xl p-5">
+                        <h3 class="font-heading font-bold text-base text-amber-950 mb-4">📚 All-Time Subject Breakdown</h3>
+                        <div id="subjectBreakdownChart" class="space-y-3.5">
+                            <!-- Rendered via JS -->
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50/40 border border-amber-900/20 rounded-xl p-5">
+                        <h3 class="font-heading font-bold text-base text-amber-950 mb-4">📅 Last 7 Days Study Activity</h3>
+                        <div id="weeklyBarChart" class="flex items-end justify-between gap-2 h-48 pt-6 px-2">
+                            <!-- Rendered via JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================
+                 VIEW 3: ARCHIVES / PAST DIARY PAGES
+                 ========================================= -->
+            <section id="viewArchives" class="hidden parchment-page rounded-xl p-6 sm:p-8 animate-page-turn">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-amber-900/25 pb-4 mb-6">
+                    <div>
+                        <h2 class="font-magic text-xl sm:text-2xl text-amber-950">Library of Past Chronicles</h2>
+                        <p class="text-sm text-amber-900/75 italic">Click any parchment scroll to open and read or edit that day</p>
+                    </div>
+                    <input id="archiveSearch" type="text" oninput="renderArchives()" placeholder="Search your memories or topics..." 
+                        class="bg-amber-50/70 border border-amber-900/30 rounded-lg px-3.5 py-2 text-sm text-amber-950 placeholder-amber-900/50 focus:outline-none focus:border-amber-800 w-full sm:w-64">
+                </div>
+
+                <div id="archivesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Rendered via JS -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- =========================================
+         CUSTOM MODALS (NO alert() OR confirm())
+         ========================================= -->
+    <!-- Add Subject Modal -->
+    <div id="addSubjectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="parchment-page max-w-md w-full rounded-2xl p-6 border-2 border-amber-800 shadow-2xl">
+            <h3 class="font-heading font-bold text-lg text-amber-950 mb-1">Add New Subject</h3>
+            <p class="text-xs text-amber-900/75 italic mb-4">Expand your Hogwarts curriculum with a new subject.</p>
+            <form onsubmit="confirmAddSubject(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-heading text-amber-950 mb-1">Subject Name</label>
+                    <input id="modalSubjectName" type="text" required placeholder="e.g., Biology, English, Computer Science" 
+                        class="w-full bg-amber-50/80 border border-amber-900/30 rounded-lg px-3 py-2 text-sm text-amber-950 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-heading text-amber-950 mb-1">Magical Alias (Optional)</label>
+                    <input id="modalSubjectAlias" type="text" placeholder="e.g., Herbology, Ancient Runes" 
+                        class="w-full bg-amber-50/80 border border-amber-900/30 rounded-lg px-3 py-2 text-sm text-amber-950 focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModals()" class="px-4 py-2 rounded-lg border border-amber-900/30 text-xs font-heading text-amber-950 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg house-accent-bg text-xs font-heading font-bold cursor-pointer">Add to Ledger</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Daily Goal Modal -->
+    <div id="goalModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="parchment-page max-w-sm w-full rounded-2xl p-6 border-2 border-amber-800 shadow-2xl">
+            <h3 class="font-heading font-bold text-lg text-amber-950 mb-1">Set Daily Study Goal</h3>
+            <p class="text-xs text-amber-900/75 italic mb-4">How many hours do you aim to study each day?</p>
+            <form onsubmit="confirmGoalChange(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-heading text-amber-950 mb-1">Daily Target (Hours)</label>
+                    <input id="modalGoalHours" type="number" min="1" max="18" step="0.5" required value="6"
+                        class="w-full bg-amber-50/80 border border-amber-900/30 rounded-lg px-3 py-2 text-sm text-amber-950 focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModals()" class="px-4 py-2 rounded-lg border border-amber-900/30 text-xs font-heading text-amber-950 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg house-accent-bg text-xs font-heading font-bold cursor-pointer">Save Goal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Magical Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-[#2b1810] text-amber-100 border border-amber-400/60 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-heading">
+            <span>✨</span>
+            <span id="toastMsg">Saved to parchment!</span>
+        </div>
+    </div>
+
+    <!-- =========================================
+         APPLICATION LOGIC (JAVASCRIPT)
+         ========================================= -->
+    <script>
+        // =========================================
+        // STATE & STORAGE CONFIGURATION
+        // =========================================
+        const STORAGE_KEY = 'hogwarts_study_diary_v1';
+
+        const DEFAULT_SUBJECTS = [
+            { id: 'chemistry', name: 'Chemistry', alias: 'Potions', icon: '🧪' },
+            { id: 'physics', name: 'Physics', alias: 'Charms & Forces', icon: '⚡' },
+            { id: 'math', name: 'Mathematics', alias: 'Arithmancy', icon: '📐' }
+        ];
+
+        let appState = {
+            house: 'gryffindor',
+            dailyGoalMinutes: 360, // 6 hours default
+            subjects: [...DEFAULT_SUBJECTS],
+            entries: {} // keyed by YYYY-MM-DD
+        };
+
+        let currentDateStr = getTodayISO();
+        let activeTimer = {
+            subjectId: null,
+            startTime: null,
+            intervalId: null,
+            elapsedSeconds: 0
+        };
+
+        // =========================================
+        // INITIALIZATION
+        // =========================================
+        window.addEventListener('load', async function () {
+            createMagicDust();
+            await initializeSecureDiary();
+            if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+                navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('Offline support registration failed:', err));
+            }
+        });
+
+        /**
+         * Generates subtle floating golden sparks in the background
+         */
+        function createMagicDust() {
+            const container = document.getElementById('magicDust');
+            const sparkCount = 22;
+            for (let i = 0; i < sparkCount; i++) {
+                const spark = document.createElement('div');
+                spark.className = 'spark';
+                spark.style.left = Math.random() * 100 + 'vw';
+                spark.style.animationDuration = (8 + Math.random() * 14) + 's';
+                spark.style.animationDelay = (Math.random() * 10) + 's';
+                spark.style.width = spark.style.height = (2 + Math.random() * 4) + 'px';
+                container.appendChild(spark);
+            }
+        }
+
+        /**
+         * Returns today's date in local YYYY-MM-DD format
+         */
+        function getTodayISO() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now - offset).toISOString().split('T')[0];
+        }
+
+        // Encrypted local vault. The original v1 key is retained until a verified
+        // encrypted copy has been written successfully.
+        const VAULT_KEY = 'hogwarts_study_diary_encrypted_v1';
+        const PBKDF2_ITERATIONS = 310000;
+        let vaultCryptoKey = null;
+        let saveQueue = Promise.resolve();
+        let gateMode = 'unlock';
+
+        function bytesToBase64(bytes) {
+            let binary = '';
+            for (let i = 0; i < bytes.length; i += 0x8000) {
+                binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+            }
+            return btoa(binary);
+        }
+        function base64ToBytes(value) {
+            return Uint8Array.from(atob(value), c => c.charCodeAt(0));
+        }
+        async function deriveVaultKey(password, salt) {
+            const material = await crypto.subtle.importKey(
+                'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']
+            );
+            return crypto.subtle.deriveKey(
+                { name: 'PBKDF2', salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+                material, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+            );
+        }
+        async function encryptDiaryState(state, key, salt) {
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const plaintext = new TextEncoder().encode(JSON.stringify(state));
+            const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext);
+            return {
+                version: 1, kdf: 'PBKDF2-SHA-256', iterations: PBKDF2_ITERATIONS,
+                salt: bytesToBase64(salt), iv: bytesToBase64(iv),
+                data: bytesToBase64(new Uint8Array(ciphertext))
+            };
+        }
+        async function decryptDiaryState(vault, key) {
+            const plaintext = await crypto.subtle.decrypt(
+                { name: 'AES-GCM', iv: base64ToBytes(vault.iv) }, key, base64ToBytes(vault.data)
+            );
+            return JSON.parse(new TextDecoder().decode(plaintext));
+        }
+        function normalizeDiaryState(parsed) {
+            if (!parsed || typeof parsed !== 'object' || !parsed.entries || typeof parsed.entries !== 'object') {
+                throw new Error('This does not look like a valid Hogwarts diary backup.');
+            }
+            return {
+                ...appState, ...parsed,
+                subjects: Array.isArray(parsed.subjects) && parsed.subjects.length ? parsed.subjects : [...DEFAULT_SUBJECTS],
+                entries: parsed.entries || {}
+            };
+        }
+        function setGateMessage(message, isError = false) {
+            const el = document.getElementById('gateError');
+            el.textContent = message;
+            el.classList.toggle('hidden', !message);
+            el.classList.toggle('text-red-300', isError);
+            el.classList.toggle('text-amber-200', !isError);
+        }
+        function configureGate(mode) {
+            gateMode = mode;
+            const setup = mode === 'setup';
+            document.getElementById('gateTitle').textContent = setup ? 'Seal Your Diary' : 'Mischief Managed';
+            document.getElementById('gateDescription').textContent = setup
+                ? 'Create a password to encrypt and protect your diary on this device.'
+                : 'Your parchment is sealed. Enter your password to open it.';
+            document.getElementById('gateSubmit').textContent = setup ? '✦ Create Password & Open ✦' : '✦ Unlock My Diary ✦';
+            document.getElementById('confirmPasswordWrap').classList.toggle('hidden', !setup);
+            document.getElementById('diaryPasswordConfirm').required = setup;
+            document.getElementById('diaryPassword').autocomplete = setup ? 'new-password' : 'current-password';
+            document.getElementById('gateHint').textContent = setup
+                ? 'Use at least 8 characters. There is no password reset; keep a safe backup.'
+                : 'Your diary is encrypted on this device. The password is not recoverable.';
+            document.getElementById('diaryPassword').value = '';
+            document.getElementById('diaryPasswordConfirm').value = '';
+            setGateMessage('');
+            document.getElementById('privacyVeil').classList.remove('hidden');
+            document.getElementById('privacyVeil').classList.add('flex');
+            setTimeout(() => document.getElementById('diaryPassword').focus(), 80);
+        }
+        async function initializeSecureDiary() {
+            if (!window.crypto?.subtle || !window.isSecureContext) {
+                configureGate('setup');
+                setGateMessage('Open this app from its HTTPS address (or localhost). Encryption requires a secure browser context.', true);
+                document.getElementById('gateSubmit').disabled = true;
+                return;
+            }
+            const vault = localStorage.getItem(VAULT_KEY);
+            if (vault) {
+                configureGate('unlock');
+            } else {
+                configureGate('setup');
+                const legacy = localStorage.getItem(STORAGE_KEY);
+                if (legacy) {
+                    document.getElementById('gateDescription').textContent =
+                        'An older diary was found in this browser. Create a password to encrypt and migrate that data.';
+                }
+            }
+        }
+        async function unlockDiary(event) {
+            if (event) event.preventDefault();
+            const password = document.getElementById('diaryPassword').value;
+            setGateMessage('');
+            try {
+                if (password.length < 8) throw new Error('Use a password with at least 8 characters.');
+                if (gateMode === 'setup') {
+                    const confirm = document.getElementById('diaryPasswordConfirm').value;
+                    if (password !== confirm) throw new Error('The passwords do not match.');
+                    const salt = crypto.getRandomValues(new Uint8Array(16));
+                    const key = await deriveVaultKey(password, salt);
+                    const legacy = localStorage.getItem(STORAGE_KEY);
+                    let firstState = { ...appState, subjects: [...DEFAULT_SUBJECTS], entries: {} };
+                    if (legacy) {
+                        try { firstState = normalizeDiaryState(JSON.parse(legacy)); }
+                        catch { throw new Error('The old diary data could not be read. It has been left untouched. Export or repair it before continuing.'); }
+                    }
+                    const vault = await encryptDiaryState(firstState, key, salt);
+                    // Verify before committing and before removing any legacy data.
+                    const check = await decryptDiaryState(vault, key);
+                    if (JSON.stringify(check) !== JSON.stringify(firstState)) throw new Error('Encryption verification failed. Your original data is untouched.');
+                    localStorage.setItem(VAULT_KEY, JSON.stringify(vault));
+                    if (legacy !== null) localStorage.removeItem(STORAGE_KEY);
+                    vaultCryptoKey = key;
+                    appState = normalizeDiaryState(firstState);
+                } else {
+                    const vault = JSON.parse(localStorage.getItem(VAULT_KEY) || 'null');
+                    if (!vault) throw new Error('Encrypted diary storage was not found. Your data has not been changed.');
+                    const salt = base64ToBytes(vault.salt);
+                    const key = await deriveVaultKey(password, salt);
+                    const opened = await decryptDiaryState(vault, key);
+                    vaultCryptoKey = key;
+                    appState = normalizeDiaryState(opened);
+                }
+                applyHouseTheme(appState.house || 'gryffindor');
+                renderCurrentDate();
+                const veil = document.getElementById('privacyVeil');
+                veil.classList.add('hidden'); veil.classList.remove('flex');
+                document.getElementById('diaryPassword').value = '';
+                document.getElementById('diaryPasswordConfirm').value = '';
+                showToast('Welcome back, young scholar!');
+            } catch (err) {
+                vaultCryptoKey = null;
+                setGateMessage(err instanceof DOMException ? 'Incorrect password, or the encrypted diary data is damaged.' : (err.message || 'Could not open diary.'), true);
+            }
+        }
+        function persistState() {
+            if (!vaultCryptoKey) return;
+            const snapshot = JSON.stringify(appState);
+            const key = vaultCryptoKey;
+            saveQueue = saveQueue.catch(() => {}).then(async () => {
+                const state = JSON.parse(snapshot);
+                const vault = JSON.parse(localStorage.getItem(VAULT_KEY) || 'null');
+                if (!vault) throw new Error('Encrypted diary vault is missing.');
+                const encrypted = await encryptDiaryState(state, key, base64ToBytes(vault.salt));
+                localStorage.setItem(VAULT_KEY, JSON.stringify(encrypted));
+                const statusEl = document.getElementById('autoSaveStatus');
+                if (statusEl) statusEl.textContent = `Sealed at ${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}`;
+            }).catch(err => {
+                console.error('Encrypted diary save failed:', err);
+                const statusEl = document.getElementById('autoSaveStatus');
+                if (statusEl) statusEl.textContent = 'Save failed — export a backup';
+                showToast('Could not save. Export a backup before leaving.');
+            });
+            return saveQueue;
+        }
+        /**
+         * Ensures an entry object exists for the requested date
+         */
+        function getOrCreateEntry(dateStr) {
+            if (!appState.entries[dateStr]) {
+                appState.entries[dateStr] = {
+                    title: '',
+                    mood: 'Focused 🦉',
+                    diaryText: '',
+                    pensieveHighlight: '',
+                    tomorrowPriority: '',
+                    studyLogs: {}, // { subjectId: { minutes: 0, topic: '' } }
+                    tasks: []      // [ { id, text, done } ]
+                };
+            }
+            return appState.entries[dateStr];
+        }
+
+        // =========================================
+        // HOUSE THEME & PRIVACY LOCK
+        // =========================================
+        function setHouse(house) {
+            appState.house = house;
+            applyHouseTheme(house);
+            persistState();
+            const names = { gryffindor: 'Gryffindor', slytherin: 'Slytherin', ravenclaw: 'Ravenclaw', hufflepuff: 'Hufflepuff' };
+            showToast(`Sorted into ${names[house]}!`);
+        }
+
+        function applyHouseTheme(house) {
+            document.body.setAttribute('data-house', house);
+        }
+
+        async function lockDiary() {
+            if (activeTimer.subjectId) stopAndSaveTimer();
+            await saveQueue;
+            vaultCryptoKey = null;
+            appState = { house: 'gryffindor', dailyGoalMinutes: 360, subjects: [...DEFAULT_SUBJECTS], entries: {} };
+            configureGate('unlock');
+        }
+
+        // =========================================
+        // VIEW NAVIGATION
+        // =========================================
+        function switchView(viewName) {
+            const views = ['daily', 'analytics', 'archives'];
+            views.forEach(v => {
+                const section = document.getElementById('view' + capitalize(v));
+                const tab = document.getElementById('tab' + capitalize(v));
+                if (v === viewName) {
+                    section.classList.remove('hidden');
+                    tab.classList.add('active');
+                } else {
+                    section.classList.add('hidden');
+                    tab.classList.remove('active');
+                }
+            });
+
+            if (viewName === 'analytics') renderAnalytics();
+            if (viewName === 'archives') renderArchives();
+        }
+
+        function capitalize(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        // =========================================
+        // DATE NAVIGATION
+        // =========================================
+        function changeDate(deltaDays) {
+            const parts = currentDateStr.split('-').map(Number);
+            const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+            dt.setDate(dt.getDate() + deltaDays);
+            const offset = dt.getTimezoneOffset() * 60000;
+            currentDateStr = new Date(dt - offset).toISOString().split('T')[0];
+            renderCurrentDate();
+        }
+
+        function jumpToDate(dateStr) {
+            if (!dateStr) return;
+            currentDateStr = dateStr;
+            renderCurrentDate();
+        }
+
+        function goToToday() {
+            currentDateStr = getTodayISO();
+            renderCurrentDate();
+        }
+
+        // =========================================
+        // RENDER DAILY DIARY PAGE
+        // =========================================
+        function renderCurrentDate() {
+            const entry = getOrCreateEntry(currentDateStr);
+
+            // Format display date
+            const parts = currentDateStr.split('-').map(Number);
+            const dateObj = new Date(parts[0], parts[1] - 1, parts[2]);
+            const formatted = dateObj.toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric'
+            });
+
+            document.getElementById('displayDateTitle').textContent = formatted;
+            document.getElementById('datePicker').value = currentDateStr;
+
+            // Show/hide "Today" quick button
+            const btnToday = document.getElementById('btnToday');
+            if (currentDateStr !== getTodayISO()) {
+                btnToday.classList.remove('hidden');
+            } else {
+                btnToday.classList.add('hidden');
+            }
+
+            // Populate Right Page (Personal Diary)
+            document.getElementById('entryTitle').value = entry.title || '';
+            document.getElementById('diaryText').value = entry.diaryText || '';
+            document.getElementById('pensieveHighlight').value = entry.pensieveHighlight || '';
+            document.getElementById('tomorrowPriority').value = entry.tomorrowPriority || '';
+            updateMoodUI(entry.mood || 'Focused 🦉');
+            updateWordCount();
+
+            // Render Left Page (Subjects & Tasks)
+            renderSubjects();
+            renderTasks();
+            updateStudySummary();
+
+            // Subtle page turn visual effect
+            const dailyView = document.getElementById('viewDaily');
+            dailyView.classList.remove('animate-page-turn');
+            void dailyView.offsetWidth; // trigger reflow
+            dailyView.classList.add('animate-page-turn');
+        }
+
+        /**
+         * Renders all subject study cards for the current date
+         */
+        function renderSubjects() {
+            const container = document.getElementById('subjectsContainer');
+            const entry = getOrCreateEntry(currentDateStr);
+            container.innerHTML = '';
+
+            appState.subjects.forEach(subj => {
+                const log = entry.studyLogs[subj.id] || { minutes: 0, topic: '' };
+                const isRunning = activeTimer.subjectId === subj.id;
+
+                const card = document.createElement('div');
+                card.className = 'bg-amber-50/55 border border-amber-900/20 rounded-xl p-3.5 transition hover:border-amber-900/40';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-lg">${subj.icon || '📘'}</span>
+                            <div class="truncate">
+                                <span class="font-heading font-bold text-sm text-amber-950">${escapeHtml(subj.name)}</span>
+                                ${subj.alias ? `<span class="text-xs text-amber-900/65 italic ml-1">(${escapeHtml(subj.alias)})</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-heading font-bold text-sm house-accent-text">${formatMinutes(log.minutes)}</span>
+                            <button onclick="toggleTimer('${subj.id}')" title="${isRunning ? 'Stop Timer' : 'Start Time-Turner Timer'}" 
+                                class="px-2 py-1 rounded-lg text-xs font-heading cursor-pointer transition ${isRunning ? 'bg-amber-600 text-white animate-pulse' : 'bg-amber-900/10 hover:bg-amber-900/20 text-amber-950'}">
+                                ${isRunning ? '⏹ Stop' : '⏳ Timer'}
+                            </button>
+                            ${!['chemistry', 'physics', 'math'].includes(subj.id) ? `
+                                <button onclick="removeSubject('${subj.id}')" title="Remove Subject" class="text-amber-900/45 hover:text-red-800 text-xs px-1 cursor-pointer">✕</button>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Quick Time Adjustment Controls -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-1">
+                            <button onclick="adjustSubjectTime('${subj.id}', -15)" class="px-2 py-0.5 rounded bg-amber-900/10 hover:bg-amber-900/20 text-xs font-semibold text-amber-950 cursor-pointer">-15m</button>
+                            <button onclick="adjustSubjectTime('${subj.id}', 15)" class="px-2 py-0.5 rounded bg-amber-900/10 hover:bg-amber-900/20 text-xs font-semibold text-amber-950 cursor-pointer">+15m</button>
+                            <button onclick="adjustSubjectTime('${subj.id}', 30)" class="px-2 py-0.5 rounded bg-amber-900/10 hover:bg-amber-900/20 text-xs font-semibold text-amber-950 cursor-pointer">+30m</button>
+                            <button onclick="adjustSubjectTime('${subj.id}', 60)" class="px-2 py-0.5 rounded house-accent-bg hover:brightness-110 text-xs font-semibold cursor-pointer">+1h</button>
+                        </div>
+                        <input type="text" value="${escapeHtml(log.topic || '')}" 
+                            oninput="updateSubjectTopic('${subj.id}', this.value)"
+                            placeholder="Topic studied (e.g., Organic Ch. 2)..."
+                            class="flex-1 min-w-[140px] bg-transparent border-b border-amber-900/20 text-xs text-amber-950 placeholder-amber-900/45 py-0.5 focus:outline-none focus:border-amber-800">
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function adjustSubjectTime(subjectId, deltaMinutes) {
+            const entry = getOrCreateEntry(currentDateStr);
+            if (!entry.studyLogs[subjectId]) {
+                entry.studyLogs[subjectId] = { minutes: 0, topic: '' };
+            }
+            entry.studyLogs[subjectId].minutes = Math.max(0, (entry.studyLogs[subjectId].minutes || 0) + deltaMinutes);
+            persistState();
+            renderSubjects();
+            updateStudySummary();
+        }
+
+        function updateSubjectTopic(subjectId, topicText) {
+            const entry = getOrCreateEntry(currentDateStr);
+            if (!entry.studyLogs[subjectId]) {
+                entry.studyLogs[subjectId] = { minutes: 0, topic: '' };
+            }
+            entry.studyLogs[subjectId].topic = topicText;
+            persistState();
+        }
+
+        /**
+         * Updates the total study time, progress bar, and O.W.L. grade badge
+         */
+        function updateStudySummary() {
+            const entry = getOrCreateEntry(currentDateStr);
+            let totalMins = 0;
+            Object.values(entry.studyLogs || {}).forEach(log => {
+                totalMins += (log.minutes || 0);
+            });
+
+            document.getElementById('totalStudyDisplay').textContent = formatMinutes(totalMins);
+            const goalMins = appState.dailyGoalMinutes || 360;
+            document.getElementById('goalLabel').textContent = (goalMins / 60).toFixed(1).replace('.0', '') + 'h';
+
+            const pct = Math.min(100, Math.round((totalMins / goalMins) * 100));
+            document.getElementById('studyGoalBar').style.width = pct + '%';
+
+            // Calculate Hogwarts O.W.L. Grade
+            let grade = 'T — Troll';
+            if (pct >= 100) grade = 'O — Outstanding';
+            else if (pct >= 75) grade = 'E — Exceeds Expectations';
+            else if (pct >= 45) grade = 'A — Acceptable';
+            else if (pct >= 15) grade = 'P — Poor';
+
+            document.getElementById('owlGradeBadge').textContent = grade;
+        }
+
+        // =========================================
+        // TIME-TURNER LIVE STUDY TIMER
+        // =========================================
+        function toggleTimer(subjectId) {
+            if (activeTimer.subjectId === subjectId) {
+                stopAndSaveTimer();
+                return;
+            }
+            // If another timer is running, stop & save it first
+            if (activeTimer.subjectId) {
+                stopAndSaveTimer();
+            }
+
+            const subj = appState.subjects.find(s => s.id === subjectId);
+            activeTimer.subjectId = subjectId;
+            activeTimer.startTime = Date.now();
+            activeTimer.elapsedSeconds = 0;
+
+            document.getElementById('timerSubjectName').textContent = subj ? subj.name : subjectId;
+            document.getElementById('timerClockDisplay').textContent = '00:00';
+            document.getElementById('activeTimerBanner').classList.remove('hidden');
+
+            activeTimer.intervalId = setInterval(() => {
+                activeTimer.elapsedSeconds = Math.floor((Date.now() - activeTimer.startTime) / 1000);
+                const mins = String(Math.floor(activeTimer.elapsedSeconds / 60)).padStart(2, '0');
+                const secs = String(activeTimer.elapsedSeconds % 60).padStart(2, '0');
+                document.getElementById('timerClockDisplay').textContent = `${mins}:${secs}`;
+            }, 1000);
+
+            renderSubjects();
+            showToast(`Time-Turner started for ${subj ? subj.name : 'study'}!`);
+        }
+
+        function stopAndSaveTimer() {
+            if (!activeTimer.subjectId) return;
+            clearInterval(activeTimer.intervalId);
+
+            const minsLogged = Math.max(1, Math.round(activeTimer.elapsedSeconds / 60));
+            const subjId = activeTimer.subjectId;
+            const subj = appState.subjects.find(s => s.id === subjId);
+
+            // Reset timer state
+            activeTimer = { subjectId: null, startTime: null, intervalId: null, elapsedSeconds: 0 };
+            document.getElementById('activeTimerBanner').classList.add('hidden');
+
+            // Add logged minutes to current page
+            adjustSubjectTime(subjId, minsLogged);
+            showToast(`Logged ${minsLogged}m for ${subj ? subj.name : 'subject'}!`);
+        }
+
+        // =========================================
+        // DAILY QUESTS / TASKS
+        // =========================================
+        function renderTasks() {
+            const list = document.getElementById('tasksList');
+            const entry = getOrCreateEntry(currentDateStr);
+            list.innerHTML = '';
+
+            if (!entry.tasks || entry.tasks.length === 0) {
+                list.innerHTML = `<li class="text-xs italic text-amber-900/55 py-2">No quests inscribed yet. Add your homework or goals above!</li>`;
+                return;
+            }
+
+            entry.tasks.forEach(task => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center justify-between gap-2 bg-amber-50/45 border border-amber-900/15 rounded-lg px-3 py-2';
+                li.innerHTML = `
+                    <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                        <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask('${task.id}')" 
+                            class="w-4 h-4 accent-amber-800 rounded cursor-pointer">
+                        <span class="text-sm truncate ${task.done ? 'line-through text-amber-900/50 italic' : 'text-amber-950'}">
+                            ${escapeHtml(task.text)}
+                        </span>
+                    </label>
+                    <button onclick="deleteTask('${task.id}')" class="text-amber-900/40 hover:text-red-800 text-xs px-1 cursor-pointer">✕</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function addTask(e) {
+            e.preventDefault();
+            const input = document.getElementById('newTaskInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const entry = getOrCreateEntry(currentDateStr);
+            entry.tasks.push({ id: 't_' + Date.now(), text, done: false });
+            input.value = '';
+            persistState();
+            renderTasks();
+        }
+
+        function toggleTask(taskId) {
+            const entry = getOrCreateEntry(currentDateStr);
+            const task = entry.tasks.find(t => t.id === taskId);
+            if (task) {
+                task.done = !task.done;
+                persistState();
+                renderTasks();
+            }
+        }
+
+        function deleteTask(taskId) {
+            const entry = getOrCreateEntry(currentDateStr);
+            entry.tasks = entry.tasks.filter(t => t.id !== taskId);
+            persistState();
+            renderTasks();
+        }
+
+        // =========================================
+        // PERSONAL DIARY JOURNAL SAVING & MOOD
+        // =========================================
+        function saveCurrentEntry() {
+            const entry = getOrCreateEntry(currentDateStr);
+            entry.title = document.getElementById('entryTitle').value;
+            entry.diaryText = document.getElementById('diaryText').value;
+            entry.pensieveHighlight = document.getElementById('pensieveHighlight').value;
+            entry.tomorrowPriority = document.getElementById('tomorrowPriority').value;
+            updateWordCount();
+            persistState();
+        }
+
+        function setMood(moodStr) {
+            const entry = getOrCreateEntry(currentDateStr);
+            entry.mood = moodStr;
+            updateMoodUI(moodStr);
+            persistState();
+        }
+
+        function updateMoodUI(moodStr) {
+            document.getElementById('currentMoodText').textContent = moodStr;
+            document.querySelectorAll('.mood-btn').forEach(btn => {
+                if (btn.getAttribute('data-mood') === moodStr) {
+                    btn.classList.add('house-accent-bg', 'scale-110', 'shadow');
+                } else {
+                    btn.classList.remove('house-accent-bg', 'scale-110', 'shadow');
+                }
+            });
+        }
+
+        function updateWordCount() {
+            const text = document.getElementById('diaryText').value.trim();
+            const words = text ? text.split(/\s+/).length : 0;
+            document.getElementById('wordCountDisplay').textContent = `${words} ${words === 1 ? 'word' : 'words'} inscribed`;
+        }
+
+        function sealPageEffect() {
+            saveCurrentEntry();
+            showToast('Page sealed with magical wax & saved!');
+        }
+
+        // =========================================
+        // SUBJECT & GOAL MODALS
+        // =========================================
+        function openAddSubjectModal() {
+            document.getElementById('modalSubjectName').value = '';
+            document.getElementById('modalSubjectAlias').value = '';
+            const m = document.getElementById('addSubjectModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function confirmAddSubject(e) {
+            e.preventDefault();
+            const name = document.getElementById('modalSubjectName').value.trim();
+            const alias = document.getElementById('modalSubjectAlias').value.trim();
+            if (!name) return;
+
+            const icons = ['📖', '🌿', '🔭', '🪶', '💎', '🦉', '📜'];
+            const icon = icons[appState.subjects.length % icons.length];
+            const id = 'subj_' + Date.now();
+
+            appState.subjects.push({ id, name, alias, icon });
+            persistState();
+            closeModals();
+            renderSubjects();
+            showToast(`Added ${name} to your study ledger!`);
+        }
+
+        function removeSubject(subjectId) {
+            appState.subjects = appState.subjects.filter(s => s.id !== subjectId);
+            persistState();
+            renderSubjects();
+            updateStudySummary();
+            showToast('Subject removed from ledger.');
+        }
+
+        function openGoalModal() {
+            document.getElementById('modalGoalHours').value = (appState.dailyGoalMinutes / 60).toFixed(1).replace('.0', '');
+            const m = document.getElementById('goalModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function confirmGoalChange(e) {
+            e.preventDefault();
+            const hrs = parseFloat(document.getElementById('modalGoalHours').value);
+            if (!isNaN(hrs) && hrs > 0) {
+                appState.dailyGoalMinutes = Math.round(hrs * 60);
+                persistState();
+                updateStudySummary();
+                closeModals();
+                showToast(`Daily study goal set to ${hrs}h!`);
+            }
+        }
+
+        function closeModals() {
+            ['addSubjectModal', 'goalModal'].forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            });
+        }
+
+        // =========================================
+        // ANALYTICS & INSIGHTS VIEW
+        // =========================================
+        function renderAnalytics() {
+            const dates = Object.keys(appState.entries);
+            let grandTotalMins = 0;
+            let activeDays = 0;
+            const subjectTotals = {};
+
+            appState.subjects.forEach(s => { subjectTotals[s.id] = 0; });
+
+            dates.forEach(d => {
+                const entry = appState.entries[d];
+                let dayMins = 0;
+                Object.entries(entry.studyLogs || {}).forEach(([subjId, log]) => {
+                    const m = log.minutes || 0;
+                    dayMins += m;
+                    subjectTotals[subjId] = (subjectTotals[subjId] || 0) + m;
+                });
+                if (dayMins > 0 || (entry.diaryText && entry.diaryText.trim().length > 0)) {
+                    activeDays++;
+                }
+                grandTotalMins += dayMins;
+            });
+
+            // Top KPI values
+            document.getElementById('statTotalHours').textContent = (grandTotalMins / 60).toFixed(1) + 'h';
+            document.getElementById('statTotalDays').textContent = activeDays;
+            const avgMins = activeDays > 0 ? Math.round(grandTotalMins / activeDays) : 0;
+            document.getElementById('statDailyAvg').textContent = formatMinutes(avgMins);
+
+            // Top Subject
+            let topSubjName = '—';
+            let topSubjMins = 0;
+            Object.entries(subjectTotals).forEach(([id, mins]) => {
+                if (mins > topSubjMins) {
+                    topSubjMins = mins;
+                    const found = appState.subjects.find(s => s.id === id);
+                    topSubjName = found ? found.name : id;
+                }
+            });
+            document.getElementById('statTopSubject').textContent = topSubjName;
+
+            // Render Subject Breakdown Bars
+            const breakdownEl = document.getElementById('subjectBreakdownChart');
+            breakdownEl.innerHTML = '';
+            const maxSubjMins = Math.max(1, ...Object.values(subjectTotals));
+
+            appState.subjects.forEach(s => {
+                const mins = subjectTotals[s.id] || 0;
+                const pct = Math.round((mins / maxSubjMins) * 100);
+                const row = document.createElement('div');
+                row.innerHTML = `
+                    <div class="flex justify-between text-xs font-heading text-amber-950 mb-1">
+                        <span>${s.icon || '📘'} ${escapeHtml(s.name)}</span>
+                        <span class="font-bold">${formatMinutes(mins)}</span>
+                    </div>
+                    <div class="w-full h-3 bg-amber-900/15 rounded-full overflow-hidden">
+                        <div class="h-full house-accent-bg rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                breakdownEl.appendChild(row);
+            });
+
+            // Render Last 7 Days Bar Chart
+            const weeklyEl = document.getElementById('weeklyBarChart');
+            weeklyEl.innerHTML = '';
+            const last7 = [];
+            const today = new Date();
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(today);
+                d.setDate(today.getDate() - i);
+                const offset = d.getTimezoneOffset() * 60000;
+                const iso = new Date(d - offset).toISOString().split('T')[0];
+                const label = d.toLocaleDateString('en-US', { weekday: 'short' });
+                const entry = appState.entries[iso];
+                let mins = 0;
+                if (entry && entry.studyLogs) {
+                    Object.values(entry.studyLogs).forEach(l => mins += (l.minutes || 0));
+                }
+                last7.push({ iso, label, mins });
+            }
+
+            const maxDayMins = Math.max(60, ...last7.map(x => x.mins));
+            last7.forEach(item => {
+                const heightPct = Math.max(6, Math.round((item.mins / maxDayMins) * 100));
+                const col = document.createElement('div');
+                col.className = 'flex-1 flex flex-col items-center justify-end h-full group cursor-pointer';
+                col.onclick = () => {
+                    jumpToDate(item.iso);
+                    switchView('daily');
+                };
+                col.innerHTML = `
+                    <span class="text-[10px] font-heading text-amber-900/80 mb-1">${item.mins > 0 ? (item.mins / 60).toFixed(1) + 'h' : '0'}</span>
+                    <div class="w-full max-w-[36px] house-accent-bg rounded-t-lg transition-all group-hover:brightness-125" style="height: ${heightPct}%"></div>
+                    <span class="text-xs font-heading text-amber-950 mt-1.5">${item.label}</span>
+                `;
+                weeklyEl.appendChild(col);
+            });
+        }
+
+        // =========================================
+        // ARCHIVES VIEW (PAST PAGES)
+        // =========================================
+        function renderArchives() {
+            const container = document.getElementById('archivesList');
+            const query = (document.getElementById('archiveSearch').value || '').toLowerCase().trim();
+            container.innerHTML = '';
+
+            const sortedDates = Object.keys(appState.entries).sort((a, b) => b.localeCompare(a));
+
+            const filtered = sortedDates.filter(dateStr => {
+                const e = appState.entries[dateStr];
+                const hasContent = (e.diaryText && e.diaryText.trim()) ||
+                    (e.title && e.title.trim()) ||
+                    Object.values(e.studyLogs || {}).some(l => l.minutes > 0);
+                if (!hasContent) return false;
+
+                if (!query) return true;
+                const haystack = `${dateStr} ${e.title || ''} ${e.diaryText || ''} ${e.pensieveHighlight || ''}`.toLowerCase();
+                return haystack.includes(query);
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12 text-amber-900/65 italic">
+                        No past diary scrolls match your search yet. Begin writing on today's parchment!
+                    </div>`;
+                return;
+            }
+
+            filtered.forEach(dateStr => {
+                const e = appState.entries[dateStr];
+                let mins = 0;
+                Object.values(e.studyLogs || {}).forEach(l => mins += (l.minutes || 0));
+
+                const parts = dateStr.split('-').map(Number);
+                const dObj = new Date(parts[0], parts[1] - 1, parts[2]);
+                const niceDate = dObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+                const card = document.createElement('div');
+                card.className = 'bg-amber-50/60 border border-amber-900/25 rounded-xl p-4 hover:shadow-md hover:border-amber-800 transition cursor-pointer flex flex-col justify-between';
+                card.onclick = () => {
+                    jumpToDate(dateStr);
+                    switchView('daily');
+                };
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between text-xs font-heading text-amber-900/75 mb-1.5">
+                            <span>📅 ${niceDate}</span>
+                            <span class="px-2 py-0.5 rounded-full house-accent-bg text-[11px]">${formatMinutes(mins)}</span>
+                        </div>
+                        <h4 class="font-handwriting text-xl font-bold text-amber-950 truncate mb-1">
+                            ${escapeHtml(e.title || 'Untitled Chronicle')}
+                        </h4>
+                        <p class="text-sm text-amber-900/80 line-clamp-3 italic">
+                            ${escapeHtml(e.diaryText || 'Study ledger recorded on this day.')}
+                        </p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-amber-900/15 flex items-center justify-between text-xs text-amber-900/70">
+                        <span>Aura: ${escapeHtml(e.mood || 'Focused 🦉')}</span>
+                        <span class="font-heading underline">Open Scroll →</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // =========================================
+        // CLIPBOARD & EXPORT UTILITIES
+        // =========================================
+        function copySummaryToClipboard() {
+            const entry = getOrCreateEntry(currentDateStr);
+            let lines = [`🦉 Hogwarts Study Diary — ${currentDateStr}`];
+            if (entry.title) lines.push(`Chapter: ${entry.title}`);
+            lines.push(`Aura: ${entry.mood || 'Focused'}`);
+            lines.push(`\n📚 Study Ledger:`);
+
+            let total = 0;
+            appState.subjects.forEach(s => {
+                const log = entry.studyLogs[s.id];
+                if (log && log.minutes > 0) {
+                    total += log.minutes;
+                    lines.push(`- ${s.name}: ${formatMinutes(log.minutes)}${log.topic ? ' (' + log.topic + ')' : ''}`);
+                }
+            });
+            lines.push(`Total Study Time: ${formatMinutes(total)}`);
+
+            if (entry.pensieveHighlight) {
+                lines.push(`\n🔮 Highlight: ${entry.pensieveHighlight}`);
+            }
+
+            const textarea = document.createElement('textarea');
+            textarea.value = lines.join('\n');
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Today\'s summary copied to clipboard!');
+            } catch (err) {
+                showToast('Could not copy summary.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function exportDiaryJSON() {
+            const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(appState, null, 2));
+            const a = document.createElement('a');
+            a.setAttribute('href', dataStr);
+            a.setAttribute('download', `hogwarts_diary_backup_${getTodayISO()}.json`);
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast('Diary backup scroll downloaded!');
+        }
+
+        async function importDiaryBackup(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            try {
+                const imported = normalizeDiaryState(JSON.parse(await file.text()));
+                if (!confirm('Merge this backup into your current diary? Existing dates in your current diary will be kept; missing dates will be added. Export a backup first if you want a separate copy.')) return;
+                const mergedEntries = { ...imported.entries, ...appState.entries };
+                const knownIds = new Set(appState.subjects.map(x => x.id));
+                const subjects = [...appState.subjects, ...imported.subjects.filter(x => !knownIds.has(x.id))];
+                appState = { ...appState, subjects, entries: mergedEntries };
+                persistState();
+                renderCurrentDate();
+                showToast('Backup merged and sealed on this device.');
+            } catch (err) {
+                alert('Could not import this file: ' + (err.message || 'Invalid JSON backup.'));
+            }
+        }
+
+        // =========================================
+        // HELPER FUNCTIONS
+        // =========================================
+        function formatMinutes(totalMins) {
+            const h = Math.floor(totalMins / 60);
+            const m = totalMins % 60;
+            if (h === 0) return `${m}m`;
+            return `${h}h ${String(m).padStart(2, '0')}m`;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+    </script>
+</body>
+</html>

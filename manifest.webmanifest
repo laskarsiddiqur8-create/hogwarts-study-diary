@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "The Hogwarts Study Diary",
+  "short_name": "Study Diary",
+  "description": "A private, vintage-inspired study diary and personal journal.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#120d0a",
+  "theme_color": "#2b1810",
+  "categories": [
+    "education",
+    "productivity",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "./icons/diary.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
