@@ -9,17 +9,14 @@
   "orientation": "any",
   "background_color": "#120d0a",
   "theme_color": "#2b1810",
-  "categories": [
-    "education",
-    "productivity",
-    "lifestyle"
-  ],
+  "categories": ["education", "productivity", "lifestyle"],
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "icons/diary.svg",
+      "src": "./diary.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
