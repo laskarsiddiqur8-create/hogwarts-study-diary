@@ -21,7 +21,7 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "./icons/diary.svg",
+      "src": "./diary.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
