@@ -750,8 +750,13 @@
         // =========================================
         // INITIALIZATION
         // =========================================
-        // Show the privacy gate immediately; never expose the diary while startup checks run.
-        configureGate('setup');
+        // Show the privacy gate immediately without calling functions that use
+        // later-declared state (which is still in the JavaScript temporal dead zone).
+        const startupPrivacyVeil = document.getElementById('privacyVeil');
+        if (startupPrivacyVeil) {
+            startupPrivacyVeil.classList.remove('hidden');
+            startupPrivacyVeil.classList.add('flex');
+        }
         window.addEventListener('load', async function () {
             try {
                 createMagicDust();
