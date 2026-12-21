@@ -11,7 +11,6 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./icons/diary.svg" type="image/svg+xml">
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Classic Wizarding & Handwritten Typography -->
@@ -299,23 +298,27 @@
             <div class="mx-auto w-20 h-20 rounded-full border-2 border-amber-400/70 flex items-center justify-center mb-5 bg-amber-950/50 shadow-lg">
                 <span class="text-4xl" aria-hidden="true">✦</span>
             </div>
-            <p class="font-heading text-xs uppercase tracking-[0.3em] text-amber-400/90 mb-2">Private • Encrypted Google Drive vault</p>
+            <p class="font-heading text-xs uppercase tracking-[0.3em] text-amber-400/90 mb-2">Private • Stored on this device</p>
             <h1 id="gateTitle" class="font-magic text-2xl sm:text-3xl text-amber-200 mb-3">Mischief Managed</h1>
-            <p id="gateDescription" class="text-amber-100/80 italic text-lg mb-6 leading-relaxed">Your parchment is sealed. Enter your diary password to open it.</p>
+            <p id="gateDescription" class="text-amber-100/80 italic text-lg mb-6 leading-relaxed">Your parchment is sealed. Enter your password to open it.</p>
             <form id="unlockForm" onsubmit="unlockDiary(event)" class="space-y-3 max-w-sm mx-auto">
                 <label for="diaryPassword" class="block text-left text-xs font-heading text-amber-200">Diary password</label>
                 <input id="diaryPassword" type="password" autocomplete="current-password" minlength="8" required
                     class="w-full rounded-lg border border-amber-400/50 bg-[#120b07] px-4 py-3 text-amber-50 placeholder-amber-200/40 focus:outline-none focus:ring-2 focus:ring-amber-400"
                     placeholder="Enter your password">
-                <p id="gateHint" class="text-xs text-amber-200/65 text-left">Choose one password (at least 8 characters). You only enter it once to create your diary.</p>
+                <div id="confirmPasswordWrap" class="hidden text-left">
+                    <label for="diaryPasswordConfirm" class="block text-xs font-heading text-amber-200 mb-1">Confirm password</label>
+                    <input id="diaryPasswordConfirm" type="password" autocomplete="new-password" minlength="8"
+                        class="w-full rounded-lg border border-amber-400/50 bg-[#120b07] px-4 py-3 text-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                        placeholder="Enter it again">
+                </div>
+                <p id="gateHint" class="text-xs text-amber-200/65 text-left">Use at least 8 characters. Your password cannot be recovered if you forget it.</p>
                 <p id="gateError" role="alert" class="hidden text-sm text-red-300"></p>
                 <button id="gateSubmit" type="submit" class="wax-seal px-7 py-3.5 rounded-full font-heading text-sm tracking-wider text-amber-50 cursor-pointer w-full">
                     ✦ Unlock My Diary ✦
                 </button>
             </form>
-            <button id="driveConnectButton" type="button" onclick="connectGoogleDrive()" class="mt-4 w-full max-w-sm mx-auto block rounded-full border border-amber-400/50 bg-amber-950/60 px-5 py-3 text-sm font-heading text-amber-100 hover:bg-amber-900/70">☁ Connect Google Drive</button>
-            <p id="cloudStatus" role="status" class="mt-2 text-xs text-amber-200/70">Connect Drive to use your encrypted cloud diary.</p>
-            <p class="mt-5 text-[11px] text-amber-200/50">Your diary password is never sent to Google. Diary contents are encrypted before upload.</p>
+            <p class="mt-5 text-[11px] text-amber-200/50">Your password is not sent anywhere. Keep a separate backup of your diary.</p>
         </div>
     </div>
 
@@ -355,7 +358,6 @@
                     <button onclick="setHouse('hufflepuff')" title="Hufflepuff" class="w-6 h-6 rounded-full bg-[#ecb939] border-2 border-[#372e29] hover:scale-110 transition cursor-pointer" aria-label="Hufflepuff Theme"></button>
                 </div>
 
-                <button onclick="connectGoogleDrive()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#2b1810] hover:bg-[#3d2318] border border-amber-500/40 text-amber-200 text-xs font-heading tracking-wider transition cursor-pointer shadow">☁ <span>Connect Drive</span></button>
                 <button onclick="lockDiary()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#2b1810] hover:bg-[#3d2318] border border-amber-500/40 text-amber-200 text-xs font-heading tracking-wider transition cursor-pointer shadow">
                     <span>🪄</span>
                     <span>Mischief Managed</span>
@@ -744,26 +746,9 @@
         // =========================================
         // INITIALIZATION
         // =========================================
-        // Show the privacy gate immediately without calling functions that use
-        // later-declared state (which is still in the JavaScript temporal dead zone).
-        const startupPrivacyVeil = document.getElementById('privacyVeil');
-        if (startupPrivacyVeil) {
-            startupPrivacyVeil.classList.remove('hidden');
-            startupPrivacyVeil.classList.add('flex');
-        }
         window.addEventListener('load', async function () {
-            try {
-                createMagicDust();
-                await initializeSecureDiary();
-                // Reuse the user's existing Google consent quietly when possible.
-                // Google may still require a fresh click; the visible Connect button
-                // remains available as a fallback.
-                await trySilentDriveReconnect();
-            } catch (err) {
-                console.error('Diary startup failed:', err);
-                configureGate('setup');
-                setGateMessage('The diary could not finish loading safely. Refresh the page and reconnect Google Drive. Details: ' + (err.message || 'startup error'), true);
-            }
+            createMagicDust();
+            await initializeSecureDiary();
             if ('serviceWorker' in navigator && location.protocol !== 'file:') {
                 navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('Offline support registration failed:', err));
             }
@@ -795,194 +780,104 @@
             return new Date(now - offset).toISOString().split('T')[0];
         }
 
-        // Google Drive is the primary vault. Only encrypted payloads are uploaded.
+        // Encrypted local vault. The original v1 key is retained until a verified
+        // encrypted copy has been written successfully.
         const VAULT_KEY = 'hogwarts_study_diary_encrypted_v1';
         const PBKDF2_ITERATIONS = 310000;
-        const GOOGLE_CLIENT_ID = '322181044092-2apme03qaptgt3ujd23bgmac5lrbunhq.apps.googleusercontent.com';
-        const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
-        const DRIVE_FILE_NAME = 'Hogwarts-Study-Diary.encrypted.json';
         let vaultCryptoKey = null;
         let saveQueue = Promise.resolve();
         let gateMode = 'unlock';
-        let driveToken = null;
-        let driveFileId = null;
-        let cloudVault = null;
-        let cloudReady = false;
 
         function bytesToBase64(bytes) {
             let binary = '';
-            for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+            for (let i = 0; i < bytes.length; i += 0x8000) {
+                binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+            }
             return btoa(binary);
         }
-        function base64ToBytes(value) { return Uint8Array.from(atob(value), c => c.charCodeAt(0)); }
+        function base64ToBytes(value) {
+            return Uint8Array.from(atob(value), c => c.charCodeAt(0));
+        }
         async function deriveVaultKey(password, salt) {
-            const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
-            return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' }, material,
-                { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+            const material = await crypto.subtle.importKey(
+                'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']
+            );
+            return crypto.subtle.deriveKey(
+                { name: 'PBKDF2', salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+                material, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+            );
         }
         async function encryptDiaryState(state, key, salt) {
             const iv = crypto.getRandomValues(new Uint8Array(12));
             const plaintext = new TextEncoder().encode(JSON.stringify(state));
             const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext);
-            return { version: 1, kdf: 'PBKDF2-SHA-256', iterations: PBKDF2_ITERATIONS,
-                salt: bytesToBase64(salt), iv: bytesToBase64(iv), data: bytesToBase64(new Uint8Array(ciphertext)) };
+            return {
+                version: 1, kdf: 'PBKDF2-SHA-256', iterations: PBKDF2_ITERATIONS,
+                salt: bytesToBase64(salt), iv: bytesToBase64(iv),
+                data: bytesToBase64(new Uint8Array(ciphertext))
+            };
         }
         async function decryptDiaryState(vault, key) {
-            const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: base64ToBytes(vault.iv) }, key, base64ToBytes(vault.data));
+            const plaintext = await crypto.subtle.decrypt(
+                { name: 'AES-GCM', iv: base64ToBytes(vault.iv) }, key, base64ToBytes(vault.data)
+            );
             return JSON.parse(new TextDecoder().decode(plaintext));
         }
         function normalizeDiaryState(parsed) {
-            if (!parsed || typeof parsed !== 'object' || !parsed.entries || typeof parsed.entries !== 'object') throw new Error('This does not look like a valid Hogwarts diary backup.');
-            return { ...appState, ...parsed,
+            if (!parsed || typeof parsed !== 'object' || !parsed.entries || typeof parsed.entries !== 'object') {
+                throw new Error('This does not look like a valid Hogwarts diary backup.');
+            }
+            return {
+                ...appState, ...parsed,
                 subjects: Array.isArray(parsed.subjects) && parsed.subjects.length ? parsed.subjects : [...DEFAULT_SUBJECTS],
-                entries: parsed.entries || {} };
+                entries: parsed.entries || {}
+            };
         }
-        function configureGate(mode) {
-            gateMode = mode === 'setup' ? 'setup' : 'unlock';
-            const veil = document.getElementById('privacyVeil');
-            const password = document.getElementById('diaryPassword');
-            const title = document.getElementById('gateTitle');
-            const description = document.getElementById('gateDescription');
-            const hint = document.getElementById('gateHint');
-            const submit = document.getElementById('gateSubmit');
-            if (!veil) return;
-            veil.classList.remove('hidden');
-            veil.classList.add('flex');
-            password.autocomplete = gateMode === 'setup' ? 'new-password' : 'current-password';
-            title.textContent = gateMode === 'setup' ? 'Create Your Secret Password' : 'Mischief Managed';
-            description.textContent = gateMode === 'setup'
-                ? 'Choose one password to protect your private Hogwarts diary in Google Drive.'
-                : 'Your encrypted diary is sealed. Enter your password to open it.';
-            hint.textContent = 'Use at least 8 characters. Your password cannot be recovered if you forget it.';
-            submit.textContent = gateMode === 'setup' ? '✦ Create & Seal My Diary ✦' : '✦ Unlock My Diary ✦';
-            password.value = '';
-            setGateMessage('');
-        }
-
         function setGateMessage(message, isError = false) {
             const el = document.getElementById('gateError');
-            el.textContent = message; el.classList.toggle('hidden', !message);
-            el.classList.toggle('text-red-300', isError); el.classList.toggle('text-amber-200', !isError);
+            el.textContent = message;
+            el.classList.toggle('hidden', !message);
+            el.classList.toggle('text-red-300', isError);
+            el.classList.toggle('text-amber-200', !isError);
         }
-        function setCloudStatus(message, isError = false) {
-            const el = document.getElementById('cloudStatus');
-            if (el) { el.textContent = message; el.classList.toggle('text-red-300', isError); }
-            const status = document.getElementById('autoSaveStatus');
-            if (status) status.textContent = message;
-        }
-        async function driveRequest(url, options = {}) {
-            if (!driveToken) throw new Error('Connect Google Drive first.');
-            const response = await fetch(url, { ...options, headers: { ...(options.headers || {}), Authorization: 'Bearer ' + driveToken } });
-            if (!response.ok) {
-                let detail = ''; try { detail = (await response.json()).error?.message || ''; } catch {}
-                if (response.status === 401) { driveToken = null; cloudReady = false; }
-                throw new Error(detail || ('Google Drive request failed (' + response.status + '). Reconnect and try again.'));
-            }
-            return response;
-        }
-        async function findDriveVault() {
-            const q = encodeURIComponent("name='" + DRIVE_FILE_NAME + "' and trashed=false");
-            const response = await driveRequest('https://www.googleapis.com/drive/v3/files?q=' + q + '&fields=files(id,name,modifiedTime)&pageSize=10');
-            const data = await response.json();
-            if (data.files?.length) {
-                const file = data.files.sort((a,b) => new Date(b.modifiedTime) - new Date(a.modifiedTime))[0];
-                driveFileId = file.id;
-                const body = await driveRequest('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(driveFileId) + '?alt=media');
-                cloudVault = await body.json();
-            } else { driveFileId = null; cloudVault = null; }
-            cloudReady = true;
-            setCloudStatus(cloudVault ? '✓ Google Drive connected — encrypted diary found.' : '✓ Google Drive connected — ready to create your cloud diary.');
-        }
-        async function writeDriveVault(vault) {
-            if (!cloudReady || !driveToken) throw new Error('Connect Google Drive before saving.');
-            const metadata = { name: DRIVE_FILE_NAME, mimeType: 'application/json' };
-            const boundary = 'hogwarts_diary_' + crypto.randomUUID();
-            const body = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
-                JSON.stringify(metadata) + '\r\n--' + boundary + '\r\nContent-Type: application/json\r\n\r\n' +
-                JSON.stringify(vault) + '\r\n--' + boundary + '--';
-            const url = driveFileId
-                ? 'https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(driveFileId) + '?uploadType=multipart&fields=id'
-                : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id';
-            const response = await driveRequest(url, { method: driveFileId ? 'PATCH' : 'POST',
-                headers: { 'Content-Type': 'multipart/related; boundary=' + boundary }, body });
-            const result = await response.json();
-            driveFileId = result.id || driveFileId;
-            const verify = await driveRequest('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(driveFileId) + '?alt=media');
-            const checked = await verify.json();
-            if (!checked || checked.data !== vault.data || checked.iv !== vault.iv || checked.salt !== vault.salt) throw new Error('Cloud verification failed. Your previous data has been kept.');
-            cloudVault = checked;
-            return true;
-        }
-        async function trySilentDriveReconnect() {
-            // The Google Identity Services script is async; give it a moment to load.
-            for (let attempt = 0; attempt < 12 && !window.google?.accounts?.oauth2; attempt++) {
-                await new Promise(resolve => setTimeout(resolve, 500));
-            }
-            if (!window.google?.accounts?.oauth2) {
-                setCloudStatus('Google Drive is not connected yet. Tap Connect only if needed.');
-                return;
-            }
-            try {
-                const client = google.accounts.oauth2.initTokenClient({
-                    client_id: GOOGLE_CLIENT_ID,
-                    scope: DRIVE_SCOPE,
-                    include_granted_scopes: true,
-                    callback: async (tokenResponse) => {
-                        if (tokenResponse.error || !tokenResponse.access_token) {
-                            setCloudStatus('Open your diary password as usual. Connect Drive only if Google asks.');
-                            return;
-                        }
-                        driveToken = tokenResponse.access_token;
-                        try {
-                            await findDriveVault();
-                            if (cloudVault) {
-                                configureGate('unlock');
-                                document.getElementById('gateDescription').textContent =
-                                    'Your encrypted diary is ready. Enter your diary password to open it.';
-                            }
-                        } catch (err) {
-                            setCloudStatus(err.message || 'Google Drive needs reconnecting.', true);
-                        }
-                    }
-                });
-                client.requestAccessToken({ prompt: '' });
-            } catch (err) {
-                setCloudStatus('Open your diary password as usual. Connect Drive only if Google asks.');
-            }
-        }
-
-        async function connectGoogleDrive() {
-            setCloudStatus('Connecting to Google Drive…');
-            try {
-                if (!window.google?.accounts?.oauth2) throw new Error('Google sign-in is still loading. Wait a moment and tap Connect again.');
-                const client = google.accounts.oauth2.initTokenClient({
-                    client_id: GOOGLE_CLIENT_ID, scope: DRIVE_SCOPE, include_granted_scopes: true,
-                    callback: async (tokenResponse) => {
-                        if (tokenResponse.error || !tokenResponse.access_token) { setCloudStatus('Google connection was not completed.', true); return; }
-                        driveToken = tokenResponse.access_token;
-                        try {
-                            await findDriveVault();
-                            const local = localStorage.getItem(VAULT_KEY);
-                            if (!cloudVault && local) setCloudStatus('Drive connected. Your existing encrypted diary is ready to migrate after unlocking.');
-                            if (cloudVault) { configureGate('unlock'); document.getElementById('gateDescription').textContent = 'Your encrypted diary is in Google Drive. Enter your diary password to open it.'; }
-                        } catch (err) { setCloudStatus(err.message || 'Could not read your Drive vault.', true); }
-                    }
-                });
-                client.requestAccessToken({ prompt: driveToken ? '' : 'consent' });
-            } catch (err) { setCloudStatus(err.message || 'Could not connect Google Drive.', true); }
+        function configureGate(mode) {
+            gateMode = mode;
+            const setup = mode === 'setup';
+            document.getElementById('gateTitle').textContent = setup ? 'Seal Your Diary' : 'Mischief Managed';
+            document.getElementById('gateDescription').textContent = setup
+                ? 'Create a password to encrypt and protect your diary on this device.'
+                : 'Your parchment is sealed. Enter your password to open it.';
+            document.getElementById('gateSubmit').textContent = setup ? '✦ Create Password & Open ✦' : '✦ Unlock My Diary ✦';
+            document.getElementById('confirmPasswordWrap').classList.toggle('hidden', !setup);
+            document.getElementById('diaryPasswordConfirm').required = setup;
+            document.getElementById('diaryPassword').autocomplete = setup ? 'new-password' : 'current-password';
+            document.getElementById('gateHint').textContent = setup
+                ? 'Use at least 8 characters. There is no password reset; keep a safe backup.'
+                : 'Your diary is encrypted on this device. The password is not recoverable.';
+            document.getElementById('diaryPassword').value = '';
+            document.getElementById('diaryPasswordConfirm').value = '';
+            setGateMessage('');
+            document.getElementById('privacyVeil').classList.remove('hidden');
+            document.getElementById('privacyVeil').classList.add('flex');
+            setTimeout(() => document.getElementById('diaryPassword').focus(), 80);
         }
         async function initializeSecureDiary() {
             if (!window.crypto?.subtle || !window.isSecureContext) {
-                configureGate('setup'); setGateMessage('Open this app from its HTTPS address. Encryption requires a secure browser context.', true);
-                document.getElementById('gateSubmit').disabled = true; return;
+                configureGate('setup');
+                setGateMessage('Open this app from its HTTPS address (or localhost). Encryption requires a secure browser context.', true);
+                document.getElementById('gateSubmit').disabled = true;
+                return;
             }
-            const local = localStorage.getItem(VAULT_KEY);
-            if (local) configureGate('unlock');
-            else {
+            const vault = localStorage.getItem(VAULT_KEY);
+            if (vault) {
+                configureGate('unlock');
+            } else {
                 configureGate('setup');
                 const legacy = localStorage.getItem(STORAGE_KEY);
-                if (legacy) document.getElementById('gateDescription').textContent = 'An older diary was found in this browser. Connect Drive, then create a password to migrate it.';
-                else document.getElementById('gateDescription').textContent = 'Connect Google Drive, then create a password for your encrypted cloud diary.';
+                if (legacy) {
+                    document.getElementById('gateDescription').textContent =
+                        'An older diary was found in this browser. Create a password to encrypt and migrate that data.';
+                }
             }
         }
         async function unlockDiary(event) {
@@ -991,41 +886,40 @@
             setGateMessage('');
             try {
                 if (password.length < 8) throw new Error('Use a password with at least 8 characters.');
-                if (!cloudReady) throw new Error('First tap “Connect Google Drive” and complete Google sign-in.');
-                const localText = localStorage.getItem(VAULT_KEY);
                 if (gateMode === 'setup') {
-                    if (cloudVault) throw new Error('An encrypted diary already exists in Drive. Unlock it instead of creating a new one.');
+                    const confirm = document.getElementById('diaryPasswordConfirm').value;
+                    if (password !== confirm) throw new Error('The passwords do not match.');
                     const salt = crypto.getRandomValues(new Uint8Array(16));
                     const key = await deriveVaultKey(password, salt);
                     const legacy = localStorage.getItem(STORAGE_KEY);
                     let firstState = { ...appState, subjects: [...DEFAULT_SUBJECTS], entries: {} };
                     if (legacy) {
                         try { firstState = normalizeDiaryState(JSON.parse(legacy)); }
-                        catch { throw new Error('Older diary data could not be read. It has been left untouched.'); }
+                        catch { throw new Error('The old diary data could not be read. It has been left untouched. Export or repair it before continuing.'); }
                     }
                     const vault = await encryptDiaryState(firstState, key, salt);
+                    // Verify before committing and before removing any legacy data.
                     const check = await decryptDiaryState(vault, key);
-                    if (JSON.stringify(check) !== JSON.stringify(firstState)) throw new Error('Encryption verification failed.');
-                    await writeDriveVault(vault);
+                    if (JSON.stringify(check) !== JSON.stringify(firstState)) throw new Error('Encryption verification failed. Your original data is untouched.');
+                    localStorage.setItem(VAULT_KEY, JSON.stringify(vault));
                     if (legacy !== null) localStorage.removeItem(STORAGE_KEY);
-                    if (localText) localStorage.removeItem(VAULT_KEY);
-                    vaultCryptoKey = key; appState = normalizeDiaryState(firstState);
+                    vaultCryptoKey = key;
+                    appState = normalizeDiaryState(firstState);
                 } else {
-                    const vault = cloudVault || (localText ? JSON.parse(localText) : null);
-                    if (!vault) throw new Error('No encrypted diary was found in Drive. Create a new diary or restore a backup.');
-                    const key = await deriveVaultKey(password, base64ToBytes(vault.salt));
+                    const vault = JSON.parse(localStorage.getItem(VAULT_KEY) || 'null');
+                    if (!vault) throw new Error('Encrypted diary storage was not found. Your data has not been changed.');
+                    const salt = base64ToBytes(vault.salt);
+                    const key = await deriveVaultKey(password, salt);
                     const opened = await decryptDiaryState(vault, key);
-                    vaultCryptoKey = key; appState = normalizeDiaryState(opened);
-                    if (!cloudVault) {
-                        await writeDriveVault(vault);
-                        localStorage.removeItem(VAULT_KEY);
-                    }
+                    vaultCryptoKey = key;
+                    appState = normalizeDiaryState(opened);
                 }
-                applyHouseTheme(appState.house || 'gryffindor'); renderCurrentDate();
+                applyHouseTheme(appState.house || 'gryffindor');
+                renderCurrentDate();
                 const veil = document.getElementById('privacyVeil');
                 veil.classList.add('hidden'); veil.classList.remove('flex');
                 document.getElementById('diaryPassword').value = '';
-                setCloudStatus('✓ Diary open — encrypted cloud storage is active.');
+                document.getElementById('diaryPasswordConfirm').value = '';
                 showToast('Welcome back, young scholar!');
             } catch (err) {
                 vaultCryptoKey = null;
@@ -1034,23 +928,21 @@
         }
         function persistState() {
             if (!vaultCryptoKey) return;
-            if (!cloudReady || !driveToken) {
-                setCloudStatus('Not saved — reconnect Google Drive before leaving.', true);
-                showToast('Cloud disconnected. Reconnect before closing this diary.');
-                return Promise.resolve();
-            }
             const snapshot = JSON.stringify(appState);
             const key = vaultCryptoKey;
             saveQueue = saveQueue.catch(() => {}).then(async () => {
                 const state = JSON.parse(snapshot);
-                if (!cloudVault) throw new Error('Cloud vault is missing. Reconnect Google Drive.');
-                const encrypted = await encryptDiaryState(state, key, base64ToBytes(cloudVault.salt));
-                await writeDriveVault(encrypted);
-                setCloudStatus('✓ Saved securely to Google Drive at ' + new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));
+                const vault = JSON.parse(localStorage.getItem(VAULT_KEY) || 'null');
+                if (!vault) throw new Error('Encrypted diary vault is missing.');
+                const encrypted = await encryptDiaryState(state, key, base64ToBytes(vault.salt));
+                localStorage.setItem(VAULT_KEY, JSON.stringify(encrypted));
+                const statusEl = document.getElementById('autoSaveStatus');
+                if (statusEl) statusEl.textContent = `Sealed at ${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}`;
             }).catch(err => {
-                console.error('Encrypted cloud save failed:', err);
-                setCloudStatus('Cloud save failed — reconnect and retry.', true);
-                showToast('Cloud save failed. Keep this page open and reconnect.');
+                console.error('Encrypted diary save failed:', err);
+                const statusEl = document.getElementById('autoSaveStatus');
+                if (statusEl) statusEl.textContent = 'Save failed — export a backup';
+                showToast('Could not save. Export a backup before leaving.');
             });
             return saveQueue;
         }
@@ -1609,18 +1501,6 @@
         // =========================================
         // ARCHIVES VIEW (PAST PAGES)
         // =========================================
-        // Open a past page only after the latest text has been captured and its
-        // cloud save has finished. This prevents an archive click from racing a
-        // pending autosave and showing an empty/current page.
-        async function openArchivedEntry(dateStr) {
-            if (!dateStr || !appState.entries[dateStr]) return;
-            saveCurrentEntry();
-            await saveQueue;
-            jumpToDate(dateStr);
-            switchView('daily');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
         function renderArchives() {
             const container = document.getElementById('archivesList');
             const query = (document.getElementById('archiveSearch').value || '').toLowerCase().trim();
@@ -1659,7 +1539,10 @@
 
                 const card = document.createElement('div');
                 card.className = 'bg-amber-50/60 border border-amber-900/25 rounded-xl p-4 hover:shadow-md hover:border-amber-800 transition cursor-pointer flex flex-col justify-between';
-                card.onclick = () => openArchivedEntry(dateStr);
+                card.onclick = () => {
+                    jumpToDate(dateStr);
+                    switchView('daily');
+                };
 
                 card.innerHTML = `
                     <div>
