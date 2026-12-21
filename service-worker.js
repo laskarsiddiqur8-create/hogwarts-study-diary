@@ -1,4 +1,4 @@
-const CACHE = 'hogwarts-study-diary-v3';
+const CACHE = 'hogwarts-study-diary-v4';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './diary.svg'];
 
 self.addEventListener('install', event => {
