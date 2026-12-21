@@ -826,6 +826,33 @@
                 subjects: Array.isArray(parsed.subjects) && parsed.subjects.length ? parsed.subjects : [...DEFAULT_SUBJECTS],
                 entries: parsed.entries || {} };
         }
+        function configureGate(mode) {
+            gateMode = mode === 'setup' ? 'setup' : 'unlock';
+            const veil = document.getElementById('privacyVeil');
+            const confirmWrap = document.getElementById('confirmPasswordWrap');
+            const password = document.getElementById('diaryPassword');
+            const confirm = document.getElementById('diaryPasswordConfirm');
+            const title = document.getElementById('gateTitle');
+            const description = document.getElementById('gateDescription');
+            const hint = document.getElementById('gateHint');
+            const submit = document.getElementById('gateSubmit');
+            if (!veil) return;
+            veil.classList.remove('hidden');
+            veil.classList.add('flex');
+            confirmWrap.classList.toggle('hidden', gateMode !== 'setup');
+            confirm.required = gateMode === 'setup';
+            password.autocomplete = gateMode === 'setup' ? 'new-password' : 'current-password';
+            title.textContent = gateMode === 'setup' ? 'Create Your Secret Password' : 'Mischief Managed';
+            description.textContent = gateMode === 'setup'
+                ? 'Create a password to protect your encrypted Hogwarts diary in Google Drive.'
+                : 'Your encrypted diary is sealed. Enter your password to open it.';
+            hint.textContent = 'Use at least 8 characters. Your password cannot be recovered if you forget it.';
+            submit.textContent = gateMode === 'setup' ? '✦ Create & Seal My Diary ✦' : '✦ Unlock My Diary ✦';
+            password.value = '';
+            confirm.value = '';
+            setGateMessage('');
+        }
+
         function setGateMessage(message, isError = false) {
             const el = document.getElementById('gateError');
             el.textContent = message; el.classList.toggle('hidden', !message);
