@@ -1,4 +1,4 @@
-const CACHE = 'siddiqurs-diary-v1';
+const CACHE = 'siddiqurs-diary-v2';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './diary.svg'];
 
 self.addEventListener('install', event => {
