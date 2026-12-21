@@ -258,6 +258,17 @@
             background: var(--house-primary);
         }
 
+        @media print {
+            body { background:#fff !important; color:#000 !important; }
+            #magicDust, nav, header, button, input[type="date"], #toast, #privacyVeil { display:none !important; }
+            body.printing #viewDaily, body.printing #viewAnalytics, body.printing #viewArchives,
+            body.printing #viewCalendar, body.printing #viewTasks, body.printing #viewExams, body.printing #viewHabits { display:none !important; }
+            body.printing #viewDaily.print-target, body.printing #viewAnalytics.print-target,
+            body.printing #viewArchives.print-target, body.printing #viewCalendar.print-target,
+            body.printing #viewTasks.print-target, body.printing #viewExams.print-target, body.printing #viewHabits.print-target { display:block !important; }
+            .book-cover,.parchment-page { box-shadow:none !important; border:0 !important; background:#fff !important; }
+            textarea { border:0 !important; }
+        }
         /* Subtle Floating Dust Particles */
         .magic-dust {
             position: fixed;
@@ -373,9 +384,12 @@
             <button id="tabAnalytics" onclick="switchView('analytics')" class="ribbon-tab px-4 sm:px-6 py-2 rounded-t-xl font-heading text-xs sm:text-sm tracking-wider cursor-pointer shadow">
                 ⏳ Study Insights
             </button>
-            <button id="tabArchives" onclick="switchView('archives')" class="ribbon-tab px-4 sm:px-6 py-2 rounded-t-xl font-heading text-xs sm:text-sm tracking-wider cursor-pointer shadow">
-                📜 Past Pages
-            </button>
+            <button id="tabArchives" onclick="switchView('archives')" class="ribbon-tab px-4 sm:px-6 py-2 rounded-t-xl font-heading text-xs sm:text-sm tracking-wider cursor-pointer shadow">📜 Past Pages</button>
+            <button id="tabCalendar" onclick="switchView('calendar')" class="ribbon-tab px-3 py-2 rounded-t-xl font-heading text-xs tracking-wider cursor-pointer shadow">🗓 Calendar</button>
+            <button id="tabTasks" onclick="switchView('tasks')" class="ribbon-tab px-3 py-2 rounded-t-xl font-heading text-xs tracking-wider cursor-pointer shadow">✓ Tasks</button>
+            <button id="tabExams" onclick="switchView('exams')" class="ribbon-tab px-3 py-2 rounded-t-xl font-heading text-xs tracking-wider cursor-pointer shadow">🎓 Exams</button>
+            <button id="tabHabits" onclick="switchView('habits')" class="ribbon-tab px-3 py-2 rounded-t-xl font-heading text-xs tracking-wider cursor-pointer shadow">🌱 Habits</button>
+            <button onclick="printDiaryPDF()" class="ribbon-tab px-3 py-2 rounded-t-xl font-heading text-xs tracking-wider cursor-pointer shadow">⬇ PDF / Print</button>
         </nav>
 
         <!-- =========================================
@@ -656,6 +670,43 @@
                 </div>
             </section>
 
+            <section id="viewCalendar" class="hidden parchment-page rounded-xl p-5 sm:p-8 animate-page-turn">
+                <div class="flex items-center justify-between gap-3 mb-5 border-b-2 border-amber-900/20 pb-4">
+                    <div><h2 class="font-magic text-xl text-amber-950">Monthly Calendar</h2><p class="text-sm italic text-amber-900/70">Your diary days at a glance</p></div>
+                    <div class="flex items-center gap-2"><button onclick="monthShift(-1)" class="rounded border px-3 py-2">‹</button><strong id="calendarMonthLabel" class="font-heading text-sm"></strong><button onclick="monthShift(1)" class="rounded border px-3 py-2">›</button></div>
+                </div>
+                <div id="calendarGrid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
+                <p class="text-xs text-amber-900/60 mt-4">A green dot marks a day with saved diary writing or study activity. Tap a date to open it.</p>
+            </section>
+
+            <section id="viewTasks" class="hidden parchment-page rounded-xl p-5 sm:p-8 animate-page-turn">
+                <h2 class="font-magic text-xl text-amber-950 mb-1">Task Manager</h2><p class="text-sm italic text-amber-900/70 mb-5">Plan homework and personal tasks across dates.</p>
+                <form onsubmit="addPlannerTask(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-5">
+                    <input id="plannerTaskTitle" required placeholder="Task or assignment" class="rounded-lg border border-amber-900/25 bg-amber-50/70 p-3 text-sm">
+                    <select id="plannerTaskSubject" class="rounded-lg border border-amber-900/25 bg-amber-50/70 p-3 text-sm"><option value="">General</option></select>
+                    <input id="plannerTaskDue" type="date" class="rounded-lg border border-amber-900/25 bg-amber-50/70 p-3 text-sm">
+                    <select id="plannerTaskPriority" class="rounded-lg border border-amber-900/25 bg-amber-50/70 p-3 text-sm"><option>Normal</option><option>High</option><option>Urgent</option></select>
+                    <button class="house-accent-bg rounded-lg p-3 font-heading text-sm sm:col-span-2">Add task</button>
+                </form>
+                <div id="plannerTaskList" class="space-y-2"></div>
+            </section>
+
+            <section id="viewExams" class="hidden parchment-page rounded-xl p-5 sm:p-8 animate-page-turn">
+                <h2 class="font-magic text-xl text-amber-950 mb-1">Exam &amp; Syllabus Tracker</h2><p class="text-sm italic text-amber-900/70 mb-5">Track exam dates and chapter revision.</p>
+                <form onsubmit="addExam(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-5">
+                    <input id="examName" required placeholder="Exam name (e.g. SEBA test)" class="rounded-lg border border-amber-900/25 bg-amber-50/70 p-3 text-sm">
+                    <input id="examDate" type="date" required class="rounded-lg border border-amber-900/25 bg-amber-50/70 p-3 text-sm">
+                    <button class="house-accent-bg rounded-lg p-3 font-heading text-sm sm:col-span-2">Add exam</button>
+                </form>
+                <div id="examList"></div>
+            </section>
+
+            <section id="viewHabits" class="hidden parchment-page rounded-xl p-5 sm:p-8 animate-page-turn">
+                <h2 class="font-magic text-xl text-amber-950 mb-1">Habit Tracker</h2><p class="text-sm italic text-amber-900/70 mb-5">Small actions, repeated every day.</p>
+                <form onsubmit="addHabit(event)" class="flex gap-2 mb-5"><input id="habitName" required placeholder="New habit (e.g. 20 minutes reading)" class="min-w-0 flex-1 rounded-lg border border-amber-900/25 bg-amber-50/70 p-3 text-sm"><button class="house-accent-bg rounded-lg px-4 font-heading text-sm">Add</button></form>
+                <div id="habitList" class="space-y-2"></div>
+            </section>
+
         </main>
     </div>
 
@@ -730,9 +781,12 @@
 
         let appState = {
             house: 'gryffindor',
-            dailyGoalMinutes: 360, // 6 hours default
+            dailyGoalMinutes: 360,
             subjects: [...DEFAULT_SUBJECTS],
-            entries: {} // keyed by YYYY-MM-DD
+            entries: {},
+            plannerTasks: [],
+            exams: [],
+            habits: []
         };
 
         let currentDateStr = getTodayISO();
@@ -830,7 +884,10 @@
             return {
                 ...appState, ...parsed,
                 subjects: Array.isArray(parsed.subjects) && parsed.subjects.length ? parsed.subjects : [...DEFAULT_SUBJECTS],
-                entries: parsed.entries || {}
+                entries: parsed.entries || {},
+                plannerTasks: Array.isArray(parsed.plannerTasks) ? parsed.plannerTasks : [],
+                exams: Array.isArray(parsed.exams) ? parsed.exams : [],
+                habits: Array.isArray(parsed.habits) ? parsed.habits : []
             };
         }
         function setGateMessage(message, isError = false) {
@@ -991,7 +1048,7 @@
         // VIEW NAVIGATION
         // =========================================
         function switchView(viewName) {
-            const views = ['daily', 'analytics', 'archives'];
+            const views = ['daily', 'analytics', 'archives', 'calendar', 'tasks', 'exams', 'habits'];
             views.forEach(v => {
                 const section = document.getElementById('view' + capitalize(v));
                 const tab = document.getElementById('tab' + capitalize(v));
@@ -1006,6 +1063,108 @@
 
             if (viewName === 'analytics') renderAnalytics();
             if (viewName === 'archives') renderArchives();
+            if (viewName === 'calendar') renderCalendar();
+            if (viewName === 'tasks') {
+                const select=document.getElementById('plannerTaskSubject');
+                if(select){select.innerHTML='<option value="">General</option>'+appState.subjects.map(x=>'<option value="'+escapeHtml(x.name)+'">'+escapeHtml(x.name)+'</option>').join('');}
+                renderPlannerTasks();
+            }
+            if (viewName === 'exams') renderExams();
+            if (viewName === 'habits') renderHabits();
+        }
+
+        let calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+        function monthShift(delta) {
+            calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + delta, 1);
+            renderCalendar();
+        }
+        function renderCalendar() {
+            const host = document.getElementById('calendarGrid');
+            if (!host) return;
+            const y = calendarCursor.getFullYear(), m = calendarCursor.getMonth();
+            document.getElementById('calendarMonthLabel').textContent = calendarCursor.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+            const first = new Date(y,m,1).getDay(), days = new Date(y,m+1,0).getDate();
+            host.innerHTML = '';
+            ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d => {
+                const el=document.createElement('div');el.className='text-center text-xs font-heading font-bold text-amber-900/70 py-2';el.textContent=d;host.appendChild(el);
+            });
+            for(let i=0;i<first;i++){const blank=document.createElement('div');host.appendChild(blank);}
+            for(let day=1;day<=days;day++){
+                const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+                const e=appState.entries[iso]; const hasEntry=!!(e && (e.diaryText||e.title||Object.values(e.studyLogs||{}).some(x=>x.minutes>0)));
+                const btn=document.createElement('button');btn.type='button';
+                btn.className='min-h-12 rounded-lg border text-sm font-heading '+(iso===currentDateStr?'house-accent-bg border-amber-800':'border-amber-900/15 bg-amber-50/50 text-amber-950 hover:bg-amber-100');
+                btn.innerHTML='<span>'+day+'</span>'+(hasEntry?'<span class="block mx-auto mt-1 w-1.5 h-1.5 rounded-full bg-emerald-600"></span>':'');
+                btn.onclick=()=>{jumpToDate(iso);switchView('daily');};host.appendChild(btn);
+            }
+        }
+        function addPlannerTask(e) {
+            e.preventDefault();
+            const title=document.getElementById('plannerTaskTitle').value.trim();
+            if(!title)return;
+            appState.plannerTasks.push({id:'pt_'+Date.now(),title,subject:document.getElementById('plannerTaskSubject').value,due:document.getElementById('plannerTaskDue').value,priority:document.getElementById('plannerTaskPriority').value,done:false});
+            e.target.reset();persistState();renderPlannerTasks();
+        }
+        function renderPlannerTasks() {
+            const host=document.getElementById('plannerTaskList');if(!host)return;host.innerHTML='';
+            const tasks=[...appState.plannerTasks].sort((a,b)=>(a.done-b.done)||(a.due||'9999').localeCompare(b.due||'9999'));
+            if(!tasks.length){host.innerHTML='<p class="text-sm italic text-amber-900/60">No planned tasks yet. Add your first task above.</p>';return;}
+            tasks.forEach(t=>{
+                const row=document.createElement('div');row.className='flex flex-wrap items-center gap-2 rounded-lg border border-amber-900/15 bg-amber-50/60 p-3';
+                const label=document.createElement('label');label.className='flex min-w-0 flex-1 items-center gap-2';
+                const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!t.done;cb.onchange=()=>{t.done=cb.checked;persistState();renderPlannerTasks();};
+                const name=document.createElement('span');name.className='text-sm '+(t.done?'line-through opacity-50':'');name.textContent=t.title;label.append(cb,name);row.append(label);
+                const meta=document.createElement('span');meta.className='text-xs text-amber-900/70';meta.textContent=[t.subject,t.due,t.priority].filter(Boolean).join(' • ');row.append(meta);
+                const del=document.createElement('button');del.type='button';del.className='text-red-800 px-2';del.textContent='Delete';del.onclick=()=>{appState.plannerTasks=appState.plannerTasks.filter(x=>x.id!==t.id);persistState();renderPlannerTasks();};row.append(del);host.append(row);
+            });
+        }
+        function addExam(e) {
+            e.preventDefault();const name=document.getElementById('examName').value.trim(),date=document.getElementById('examDate').value;
+            if(!name||!date)return;
+            appState.exams.push({id:'ex_'+Date.now(),name,date,chapters:[]});e.target.reset();persistState();renderExams();
+        }
+        function addExamChapter(id) {
+            const input=document.getElementById('chapter_'+id);const value=input.value.trim();if(!value)return;
+            const exam=appState.exams.find(x=>x.id===id);if(!exam)return;
+            exam.chapters.push({id:'ch_'+Date.now(),name:value,done:false});input.value='';persistState();renderExams();
+        }
+        function renderExams() {
+            const host=document.getElementById('examList');if(!host)return;host.innerHTML='';
+            if(!appState.exams.length){host.innerHTML='<p class="text-sm italic text-amber-900/60">No exams added yet.</p>';return;}
+            appState.exams.forEach(ex=>{
+                const card=document.createElement('div');card.className='rounded-xl border border-amber-900/20 bg-amber-50/60 p-4 mb-3';
+                const days=Math.ceil((new Date(ex.date+'T00:00:00')-new Date(getTodayISO()+'T00:00:00'))/86400000);
+                const head=document.createElement('div');head.className='flex justify-between gap-2 font-heading';head.textContent=ex.name+' — '+ex.date+' ('+(days<0?'past':days+' days left')+')';card.append(head);
+                const progress=document.createElement('p');progress.className='text-xs text-amber-900/70 my-2';progress.textContent=(ex.chapters.filter(c=>c.done).length)+' / '+ex.chapters.length+' chapters revised';card.append(progress);
+                ex.chapters.forEach(ch=>{const lab=document.createElement('label');lab.className='flex items-center gap-2 text-sm py-1';const cb=document.createElement('input');cb.type='checkbox';cb.checked=ch.done;cb.onchange=()=>{ch.done=cb.checked;persistState();renderExams();};lab.append(cb,document.createTextNode(ch.name));card.append(lab);});
+                const line=document.createElement('form');line.className='flex gap-2 mt-3';line.onsubmit=ev=>{ev.preventDefault();addExamChapter(ex.id);};
+                const inp=document.createElement('input');inp.id='chapter_'+ex.id;inp.placeholder='Add chapter or topic';inp.className='min-w-0 flex-1 rounded border border-amber-900/20 bg-white/60 px-2 py-2 text-sm';
+                const add=document.createElement('button');add.textContent='Add chapter';add.className='rounded house-accent-bg px-3 text-xs';line.append(inp,add);card.append(line);
+                const del=document.createElement('button');del.type='button';del.className='mt-2 text-xs text-red-800 underline';del.textContent='Remove exam';del.onclick=()=>{appState.exams=appState.exams.filter(x=>x.id!==ex.id);persistState();renderExams();};card.append(del);host.append(card);
+            });
+        }
+        function addHabit(e) {
+            e.preventDefault();const name=document.getElementById('habitName').value.trim();if(!name)return;
+            appState.habits.push({id:'hb_'+Date.now(),name,checks:[]});e.target.reset();persistState();renderHabits();
+        }
+        function renderHabits() {
+            const host=document.getElementById('habitList');if(!host)return;host.innerHTML='';
+            if(!appState.habits.length){host.innerHTML='<p class="text-sm italic text-amber-900/60">No habits yet. Add one small habit to begin.</p>';return;}
+            const today=getTodayISO();
+            appState.habits.forEach(h=>{
+                const done=h.checks.includes(today);const row=document.createElement('div');row.className='flex items-center justify-between gap-3 rounded-lg border border-amber-900/15 bg-amber-50/60 p-3';
+                const label=document.createElement('label');label.className='flex items-center gap-2 text-sm';const cb=document.createElement('input');cb.type='checkbox';cb.checked=done;cb.onchange=()=>{h.checks=cb.checked?[...h.checks,today]:h.checks.filter(d=>d!==today);persistState();renderHabits();};label.append(cb,document.createTextNode(h.name));
+                const streak=document.createElement('span');streak.className='text-xs text-amber-900/70';let count=0;for(let i=0;i<365;i++){const d=new Date(today+'T00:00:00');d.setDate(d.getDate()-i);const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(h.checks.includes(iso))count++;else if(i>0)break;}streak.textContent=count+' day streak';row.append(label,streak);host.append(row);
+            });
+        }
+        function printDiaryPDF() {
+            const active=['daily','analytics','archives','calendar','tasks','exams','habits'].find(v=>!document.getElementById('view'+capitalize(v)).classList.contains('hidden'))||'daily';
+            if(active==='daily')saveCurrentEntry();
+            document.querySelectorAll('main > section').forEach(el=>el.classList.remove('print-target'));
+            document.getElementById('view'+capitalize(active)).classList.add('print-target');
+            document.body.classList.add('printing');
+            window.onafterprint=()=>{document.body.classList.remove('printing');document.querySelectorAll('main > section').forEach(el=>el.classList.remove('print-target'));window.onafterprint=null;};
+            window.print();
         }
 
         function capitalize(str) {
