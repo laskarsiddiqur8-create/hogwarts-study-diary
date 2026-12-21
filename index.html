@@ -1567,6 +1567,18 @@
         // =========================================
         // ARCHIVES VIEW (PAST PAGES)
         // =========================================
+        // Open a past page only after the latest text has been captured and its
+        // cloud save has finished. This prevents an archive click from racing a
+        // pending autosave and showing an empty/current page.
+        async function openArchivedEntry(dateStr) {
+            if (!dateStr || !appState.entries[dateStr]) return;
+            saveCurrentEntry();
+            await saveQueue;
+            jumpToDate(dateStr);
+            switchView('daily');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         function renderArchives() {
             const container = document.getElementById('archivesList');
             const query = (document.getElementById('archiveSearch').value || '').toLowerCase().trim();
@@ -1605,10 +1617,7 @@
 
                 const card = document.createElement('div');
                 card.className = 'bg-amber-50/60 border border-amber-900/25 rounded-xl p-4 hover:shadow-md hover:border-amber-800 transition cursor-pointer flex flex-col justify-between';
-                card.onclick = () => {
-                    jumpToDate(dateStr);
-                    switchView('daily');
-                };
+                card.onclick = () => openArchivedEntry(dateStr);
 
                 card.innerHTML = `
                     <div>
