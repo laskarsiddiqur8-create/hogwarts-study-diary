@@ -755,6 +755,10 @@
             try {
                 createMagicDust();
                 await initializeSecureDiary();
+                // Reuse the user's existing Google consent quietly when possible.
+                // Google may still require a fresh click; the visible Connect button
+                // remains available as a fallback.
+                await trySilentDriveReconnect();
             } catch (err) {
                 console.error('Diary startup failed:', err);
                 configureGate('setup');
@@ -909,6 +913,44 @@
             cloudVault = checked;
             return true;
         }
+        async function trySilentDriveReconnect() {
+            // The Google Identity Services script is async; give it a moment to load.
+            for (let attempt = 0; attempt < 12 && !window.google?.accounts?.oauth2; attempt++) {
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+            if (!window.google?.accounts?.oauth2) {
+                setCloudStatus('Google Drive is not connected yet. Tap Connect only if needed.');
+                return;
+            }
+            try {
+                const client = google.accounts.oauth2.initTokenClient({
+                    client_id: GOOGLE_CLIENT_ID,
+                    scope: DRIVE_SCOPE,
+                    include_granted_scopes: true,
+                    callback: async (tokenResponse) => {
+                        if (tokenResponse.error || !tokenResponse.access_token) {
+                            setCloudStatus('Open your diary password as usual. Connect Drive only if Google asks.');
+                            return;
+                        }
+                        driveToken = tokenResponse.access_token;
+                        try {
+                            await findDriveVault();
+                            if (cloudVault) {
+                                configureGate('unlock');
+                                document.getElementById('gateDescription').textContent =
+                                    'Your encrypted diary is ready. Enter your diary password to open it.';
+                            }
+                        } catch (err) {
+                            setCloudStatus(err.message || 'Google Drive needs reconnecting.', true);
+                        }
+                    }
+                });
+                client.requestAccessToken({ prompt: '' });
+            } catch (err) {
+                setCloudStatus('Open your diary password as usual. Connect Drive only if Google asks.');
+            }
+        }
+
         async function connectGoogleDrive() {
             setCloudStatus('Connecting to Google Drive…');
             try {
