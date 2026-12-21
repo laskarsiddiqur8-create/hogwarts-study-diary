@@ -1,5 +1,5 @@
-const CACHE = 'hogwarts-study-diary-v9';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './diary.svg'];
+const CACHE = 'siddiqurs-diary-v1';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/diary.svg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -13,7 +13,7 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key.startsWith('hogwarts-study-diary-') && key !== CACHE)
+        keys.filter(key => (key.startsWith('hogwarts-study-diary-') || key.startsWith('siddiqurs-diary-')) && key !== CACHE)
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
