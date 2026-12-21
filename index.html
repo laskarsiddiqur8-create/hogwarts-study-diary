@@ -299,7 +299,7 @@
             <div class="mx-auto w-20 h-20 rounded-full border-2 border-amber-400/70 flex items-center justify-center mb-5 bg-amber-950/50 shadow-lg">
                 <span class="text-4xl" aria-hidden="true">✦</span>
             </div>
-            <p class="font-heading text-xs uppercase tracking-[0.3em] text-amber-400/90 mb-2">Private • Stored on this device</p>
+            <p class="font-heading text-xs uppercase tracking-[0.3em] text-amber-400/90 mb-2">Private • Encrypted Google Drive vault</p>
             <h1 id="gateTitle" class="font-magic text-2xl sm:text-3xl text-amber-200 mb-3">Mischief Managed</h1>
             <p id="gateDescription" class="text-amber-100/80 italic text-lg mb-6 leading-relaxed">Your parchment is sealed. Enter your password to open it.</p>
             <form id="unlockForm" onsubmit="unlockDiary(event)" class="space-y-3 max-w-sm mx-auto">
@@ -361,6 +361,7 @@
                     <button onclick="setHouse('hufflepuff')" title="Hufflepuff" class="w-6 h-6 rounded-full bg-[#ecb939] border-2 border-[#372e29] hover:scale-110 transition cursor-pointer" aria-label="Hufflepuff Theme"></button>
                 </div>
 
+                <button onclick="connectGoogleDrive()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#2b1810] hover:bg-[#3d2318] border border-amber-500/40 text-amber-200 text-xs font-heading tracking-wider transition cursor-pointer shadow">☁ <span>Connect Drive</span></button>
                 <button onclick="lockDiary()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#2b1810] hover:bg-[#3d2318] border border-amber-500/40 text-amber-200 text-xs font-heading tracking-wider transition cursor-pointer shadow">
                     <span>🪄</span>
                     <span>Mischief Managed</span>
@@ -892,7 +893,7 @@
                             await findDriveVault();
                             const local = localStorage.getItem(VAULT_KEY);
                             if (!cloudVault && local) setCloudStatus('Drive connected. Your existing encrypted diary is ready to migrate after unlocking.');
-                            if (cloudVault && !local) { configureGate('unlock'); document.getElementById('gateDescription').textContent = 'Your encrypted diary is in Google Drive. Enter your diary password to open it.'; }
+                            if (cloudVault) { configureGate('unlock'); document.getElementById('gateDescription').textContent = 'Your encrypted diary is in Google Drive. Enter your diary password to open it.'; }
                         } catch (err) { setCloudStatus(err.message || 'Could not read your Drive vault.', true); }
                     }
                 });
@@ -968,7 +969,7 @@
             if (!cloudReady || !driveToken) {
                 setCloudStatus('Not saved — reconnect Google Drive before leaving.', true);
                 showToast('Cloud disconnected. Reconnect before closing this diary.');
-                return Promise.reject(new Error('Google Drive is not connected; changes remain only in memory.'));
+                return Promise.resolve();
             }
             const snapshot = JSON.stringify(appState);
             const key = vaultCryptoKey;
