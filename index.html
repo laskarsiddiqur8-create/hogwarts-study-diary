@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Hogwarts Study Diary</title>
+    <title>Siddiqur's Diary</title>
     <meta name="theme-color" content="#2b1810">
     <meta name="description" content="A private, vintage-inspired study diary and personal journal.">
     <meta name="mobile-web-app-capable" content="yes">
@@ -20,7 +20,7 @@
 
     <style>
         /* =========================================
-           THEME VARIABLES (HOGWARTS HOUSES)
+           THEME VARIABLES (PERSONAL COLOUR THEMES)
            ========================================= */
         :root {
             --house-primary: #740001;      /* Gryffindor Crimson */
@@ -289,7 +289,7 @@
     <div id="magicDust" class="magic-dust" aria-hidden="true"></div>
 
     <!-- =========================================
-         PRIVACY COVER ("MISCHIEF MANAGED" LOCK)
+         PRIVATE DIARY PASSWORD LOCK
          ========================================= -->
     <div id="privacyVeil" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0f0906]/95 backdrop-blur-md">
         <div class="book-cover max-w-lg w-full rounded-2xl p-8 sm:p-10 text-center text-amber-100 relative">
@@ -299,7 +299,7 @@
                 <span class="text-4xl" aria-hidden="true">✦</span>
             </div>
             <p class="font-heading text-xs uppercase tracking-[0.3em] text-amber-400/90 mb-2">Private • Stored on this device</p>
-            <h1 id="gateTitle" class="font-magic text-2xl sm:text-3xl text-amber-200 mb-3">Mischief Managed</h1>
+            <h1 id="gateTitle" class="font-magic text-2xl sm:text-3xl text-amber-200 mb-3">Diary Locked</h1>
             <p id="gateDescription" class="text-amber-100/80 italic text-lg mb-6 leading-relaxed">Your parchment is sealed. Enter your password to open it.</p>
             <form id="unlockForm" onsubmit="unlockDiary(event)" class="space-y-3 max-w-sm mx-auto">
                 <label for="diaryPassword" class="block text-left text-xs font-heading text-amber-200">Diary password</label>
@@ -340,27 +340,27 @@
                 </div>
                 <div>
                     <h1 class="font-magic text-xl sm:text-2xl lg:text-3xl text-amber-200 tracking-wide">
-                        The Hogwarts Study Diary
+                        Siddiqur's Diary
                     </h1>
                     <p class="text-xs sm:text-sm text-amber-200/75 italic">
-                        Daily Chronicles of Potions, Arithmancy, Charms &amp; Personal Thoughts
+                        Siddiqur's Daily Chronicles • Study, Growth & Personal Thoughts
                     </p>
                 </div>
             </div>
 
-            <!-- House Selector & Lock Controls -->
+            <!-- Colour Theme Selector & Lock Controls -->
             <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
                 <div class="flex items-center gap-1.5 bg-[#1f130d]/90 border border-amber-500/30 rounded-full px-3 py-1.5">
-                    <span class="text-xs font-heading text-amber-300/90 mr-1 hidden sm:inline">House:</span>
-                    <button onclick="setHouse('gryffindor')" title="Gryffindor" class="w-6 h-6 rounded-full bg-[#740001] border-2 border-[#d3a625] hover:scale-110 transition cursor-pointer" aria-label="Gryffindor Theme"></button>
-                    <button onclick="setHouse('slytherin')" title="Slytherin" class="w-6 h-6 rounded-full bg-[#1a472a] border-2 border-[#aaaaaa] hover:scale-110 transition cursor-pointer" aria-label="Slytherin Theme"></button>
-                    <button onclick="setHouse('ravenclaw')" title="Ravenclaw" class="w-6 h-6 rounded-full bg-[#0e1a40] border-2 border-[#c59b5f] hover:scale-110 transition cursor-pointer" aria-label="Ravenclaw Theme"></button>
-                    <button onclick="setHouse('hufflepuff')" title="Hufflepuff" class="w-6 h-6 rounded-full bg-[#ecb939] border-2 border-[#372e29] hover:scale-110 transition cursor-pointer" aria-label="Hufflepuff Theme"></button>
+                    <span class="text-xs font-heading text-amber-300/90 mr-1 hidden sm:inline">Theme:</span>
+                    <button onclick="setHouse('gryffindor')" title="Crimson & Gold" class="w-6 h-6 rounded-full bg-[#740001] border-2 border-[#d3a625] hover:scale-110 transition cursor-pointer" aria-label="Crimson and Gold Theme"></button>
+                    <button onclick="setHouse('slytherin')" title="Forest & Silver" class="w-6 h-6 rounded-full bg-[#1a472a] border-2 border-[#aaaaaa] hover:scale-110 transition cursor-pointer" aria-label="Forest and Silver Theme"></button>
+                    <button onclick="setHouse('ravenclaw')" title="Midnight & Bronze" class="w-6 h-6 rounded-full bg-[#0e1a40] border-2 border-[#c59b5f] hover:scale-110 transition cursor-pointer" aria-label="Midnight and Bronze Theme"></button>
+                    <button onclick="setHouse('hufflepuff')" title="Amber & Charcoal" class="w-6 h-6 rounded-full bg-[#ecb939] border-2 border-[#372e29] hover:scale-110 transition cursor-pointer" aria-label="Amber and Charcoal Theme"></button>
                 </div>
 
                 <button onclick="lockDiary()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#2b1810] hover:bg-[#3d2318] border border-amber-500/40 text-amber-200 text-xs font-heading tracking-wider transition cursor-pointer shadow">
                     <span>🪄</span>
-                    <span>Mischief Managed</span>
+                    <span>Diary Locked</span>
                 </button>
             </div>
         </header>
@@ -586,8 +586,8 @@
             <section id="viewAnalytics" class="hidden parchment-page rounded-xl p-6 sm:p-8 animate-page-turn">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-amber-900/25 pb-4 mb-6">
                     <div>
-                        <h2 class="font-magic text-xl sm:text-2xl text-amber-950">The Marauder's Study Chart</h2>
-                        <p class="text-sm text-amber-900/75 italic">Your magical dedication tracked across every subject and parchment</p>
+                        <h2 class="font-magic text-xl sm:text-2xl text-amber-950">My Study Progress</h2>
+                        <p class="text-sm text-amber-900/75 italic">Your progress across every subject and diary page</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button onclick="document.getElementById('backupImportInput').click()" class="px-4 py-2 rounded-lg border border-amber-900/30 text-amber-950 font-heading text-xs tracking-wider cursor-pointer hover:bg-amber-900/10 transition">
@@ -666,7 +666,7 @@
     <div id="addSubjectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
         <div class="parchment-page max-w-md w-full rounded-2xl p-6 border-2 border-amber-800 shadow-2xl">
             <h3 class="font-heading font-bold text-lg text-amber-950 mb-1">Add New Subject</h3>
-            <p class="text-xs text-amber-900/75 italic mb-4">Expand your Hogwarts curriculum with a new subject.</p>
+            <p class="text-xs text-amber-900/75 italic mb-4">Add another subject to your personal study ledger.</p>
             <form onsubmit="confirmAddSubject(event)" class="space-y-3">
                 <div>
                     <label class="block text-xs font-heading text-amber-950 mb-1">Subject Name</label>
@@ -723,9 +723,9 @@
         const STORAGE_KEY = 'hogwarts_study_diary_v1';
 
         const DEFAULT_SUBJECTS = [
-            { id: 'chemistry', name: 'Chemistry', alias: 'Potions', icon: '🧪' },
-            { id: 'physics', name: 'Physics', alias: 'Charms & Forces', icon: '⚡' },
-            { id: 'math', name: 'Mathematics', alias: 'Arithmancy', icon: '📐' }
+            { id: 'chemistry', name: 'Chemistry', alias: 'Science & Reactions', icon: '🧪' },
+            { id: 'physics', name: 'Physics', alias: 'Forces & Motion', icon: '⚡' },
+            { id: 'math', name: 'Mathematics', alias: 'Mathematical Studies', icon: '📐' }
         ];
 
         let appState = {
@@ -825,7 +825,7 @@
         }
         function normalizeDiaryState(parsed) {
             if (!parsed || typeof parsed !== 'object' || !parsed.entries || typeof parsed.entries !== 'object') {
-                throw new Error('This does not look like a valid Hogwarts diary backup.');
+                throw new Error('This does not look like a valid diary backup.');
             }
             return {
                 ...appState, ...parsed,
@@ -843,7 +843,7 @@
         function configureGate(mode) {
             gateMode = mode;
             const setup = mode === 'setup';
-            document.getElementById('gateTitle').textContent = setup ? 'Seal Your Diary' : 'Mischief Managed';
+            document.getElementById('gateTitle').textContent = setup ? 'Seal Your Diary' : 'Diary Locked';
             document.getElementById('gateDescription').textContent = setup
                 ? 'Create a password to encrypt and protect your diary on this device.'
                 : 'Your parchment is sealed. Enter your password to open it.';
@@ -971,8 +971,8 @@
             appState.house = house;
             applyHouseTheme(house);
             persistState();
-            const names = { gryffindor: 'Gryffindor', slytherin: 'Slytherin', ravenclaw: 'Ravenclaw', hufflepuff: 'Hufflepuff' };
-            showToast(`Sorted into ${names[house]}!`);
+            const names = { gryffindor: 'Crimson & Gold', slytherin: 'Forest & Silver', ravenclaw: 'Midnight & Bronze', hufflepuff: 'Amber & Charcoal' };
+            showToast(`Theme changed to ${names[house]}!`);
         }
 
         function applyHouseTheme(house) {
@@ -1172,7 +1172,7 @@
             const pct = Math.min(100, Math.round((totalMins / goalMins) * 100));
             document.getElementById('studyGoalBar').style.width = pct + '%';
 
-            // Calculate Hogwarts O.W.L. Grade
+            // Calculate Study Performance Grade
             let grade = 'T — Troll';
             if (pct >= 100) grade = 'O — Outstanding';
             else if (pct >= 75) grade = 'E — Exceeds Expectations';
@@ -1571,7 +1571,7 @@
         // =========================================
         function copySummaryToClipboard() {
             const entry = getOrCreateEntry(currentDateStr);
-            let lines = [`🦉 Hogwarts Study Diary — ${currentDateStr}`];
+            let lines = [`📖 Siddiqur's Diary — ${currentDateStr}`];
             if (entry.title) lines.push(`Chapter: ${entry.title}`);
             lines.push(`Aura: ${entry.mood || 'Focused'}`);
             lines.push(`\n📚 Study Ledger:`);
@@ -1607,7 +1607,7 @@
             const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(appState, null, 2));
             const a = document.createElement('a');
             a.setAttribute('href', dataStr);
-            a.setAttribute('download', `hogwarts_diary_backup_${getTodayISO()}.json`);
+            a.setAttribute('download', `siddiqurs_diary_backup_${getTodayISO()}.json`);
             document.body.appendChild(a);
             a.click();
             a.remove();
