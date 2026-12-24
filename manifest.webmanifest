@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Siddiqur's Diary",
   "short_name": "Siddiqur's Diary",
-  "description": "Siddiqur Laskar's private, vintage-inspired study diary and personal journal.",
+  "description": "A private, modern space for study, planning and personal memories.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -11,8 +11,8 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#120d0a",
-  "theme_color": "#2b1810",
+  "background_color": "#0a1022",
+  "theme_color": "#0a1022",
   "categories": [
     "education",
     "productivity",
