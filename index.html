@@ -258,6 +258,22 @@
             background: var(--house-primary);
         }
 
+        /* Premium refinement: calmer surfaces, clearer hierarchy, touch-friendly controls */
+        body { background-color:#100d0b; background-image:radial-gradient(ellipse at 50% -15%,rgba(180,137,67,.16),transparent 55%),linear-gradient(160deg,#17120f,#090807 75%); }
+        .book-cover { border:1px solid rgba(218,180,105,.42); border-radius:22px; box-shadow:0 28px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08); }
+        .parchment-page { border:1px solid rgba(116,82,42,.22); border-radius:18px; box-shadow:0 14px 36px rgba(38,23,11,.12),inset 0 1px 0 rgba(255,255,255,.55); }
+        .ribbon-tab { border:1px solid rgba(211,166,37,.3); border-radius:12px 12px 6px 6px; padding:10px 14px; font-size:11px; letter-spacing:.04em; }
+        .ribbon-tab.active { box-shadow:0 8px 18px rgba(0,0,0,.18); }
+        button, input, select, textarea { transition:box-shadow .18s ease,border-color .18s ease,transform .18s ease; }
+        button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid #d3a625; outline-offset:2px; }
+        button:disabled { opacity:.5; cursor:not-allowed; }
+        .premium-panel { background:linear-gradient(145deg,rgba(255,250,239,.9),rgba(239,222,190,.72)); border:1px solid rgba(113,78,39,.2); border-radius:16px; box-shadow:0 8px 24px rgba(52,32,12,.08); }
+        @media (max-width:640px) {
+            .ribbon-tab { flex:1 1 calc(33.333% - 8px); min-width:0; text-align:center; padding:10px 6px; font-size:10px; }
+            .parchment-page { border-radius:14px; }
+            #viewCalendar #calendarGrid button { min-height:42px; }
+            #viewTasks form,#viewExams form { grid-template-columns:1fr; }
+        }
         @media print {
             body { background:#fff !important; color:#000 !important; }
             #magicDust, nav, header, button, input[type="date"], #toast, #privacyVeil { display:none !important; }
@@ -949,7 +965,7 @@
                     const salt = crypto.getRandomValues(new Uint8Array(16));
                     const key = await deriveVaultKey(password, salt);
                     const legacy = localStorage.getItem(STORAGE_KEY);
-                    let firstState = { ...appState, subjects: [...DEFAULT_SUBJECTS], entries: {} };
+                    let firstState = { ...appState, subjects: [...DEFAULT_SUBJECTS], entries: {}, plannerTasks: [], exams: [], habits: [] };
                     if (legacy) {
                         try { firstState = normalizeDiaryState(JSON.parse(legacy)); }
                         catch { throw new Error('The old diary data could not be read. It has been left untouched. Export or repair it before continuing.'); }
@@ -1040,7 +1056,7 @@
             if (activeTimer.subjectId) stopAndSaveTimer();
             await saveQueue;
             vaultCryptoKey = null;
-            appState = { house: 'gryffindor', dailyGoalMinutes: 360, subjects: [...DEFAULT_SUBJECTS], entries: {} };
+            appState = { house: 'gryffindor', dailyGoalMinutes: 360, subjects: [...DEFAULT_SUBJECTS], entries: {}, plannerTasks: [], exams: [], habits: [] };
             configureGate('unlock');
         }
 
@@ -1091,7 +1107,7 @@
             for(let i=0;i<first;i++){const blank=document.createElement('div');host.appendChild(blank);}
             for(let day=1;day<=days;day++){
                 const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
-                const e=appState.entries[iso]; const hasEntry=!!(e && (e.diaryText||e.title||Object.values(e.studyLogs||{}).some(x=>x.minutes>0)));
+                const e=appState.entries[iso]; const hasEntry=!!(e && (e.diaryText||e.title||e.pensieveHighlight||e.tomorrowPriority||e.mood||((e.tasks||[]).length)||Object.values(e.studyLogs||{}).some(x=>x.minutes>0)));
                 const btn=document.createElement('button');btn.type='button';
                 btn.className='min-h-12 rounded-lg border text-sm font-heading '+(iso===currentDateStr?'house-accent-bg border-amber-800':'border-amber-900/15 bg-amber-50/50 text-amber-950 hover:bg-amber-100');
                 btn.innerHTML='<span>'+day+'</span>'+(hasEntry?'<span class="block mx-auto mt-1 w-1.5 h-1.5 rounded-full bg-emerald-600"></span>':'');
@@ -1133,7 +1149,7 @@
             if(!appState.exams.length){host.innerHTML='<p class="text-sm italic text-amber-900/60">No exams added yet.</p>';return;}
             appState.exams.forEach(ex=>{
                 const card=document.createElement('div');card.className='rounded-xl border border-amber-900/20 bg-amber-50/60 p-4 mb-3';
-                const days=Math.ceil((new Date(ex.date+'T00:00:00')-new Date(getTodayISO()+'T00:00:00'))/86400000);
+                const days=Math.round((new Date(ex.date+'T00:00:00')-new Date(getTodayISO()+'T00:00:00'))/86400000);
                 const head=document.createElement('div');head.className='flex justify-between gap-2 font-heading';head.textContent=ex.name+' — '+ex.date+' ('+(days<0?'past':days+' days left')+')';card.append(head);
                 const progress=document.createElement('p');progress.className='text-xs text-amber-900/70 my-2';progress.textContent=(ex.chapters.filter(c=>c.done).length)+' / '+ex.chapters.length+' chapters revised';card.append(progress);
                 ex.chapters.forEach(ch=>{const lab=document.createElement('label');lab.className='flex items-center gap-2 text-sm py-1';const cb=document.createElement('input');cb.type='checkbox';cb.checked=ch.done;cb.onchange=()=>{ch.done=cb.checked;persistState();renderExams();};lab.append(cb,document.createTextNode(ch.name));card.append(lab);});
@@ -1158,10 +1174,12 @@
             });
         }
         function printDiaryPDF() {
-            const active=['daily','analytics','archives','calendar','tasks','exams','habits'].find(v=>!document.getElementById('view'+capitalize(v)).classList.contains('hidden'))||'daily';
+            const active=['daily','analytics','archives','calendar','tasks','exams','habits'].find(v=>{const el=document.getElementById('view'+capitalize(v));return el&&!el.classList.contains('hidden');})||'daily';
             if(active==='daily')saveCurrentEntry();
             document.querySelectorAll('main > section').forEach(el=>el.classList.remove('print-target'));
-            document.getElementById('view'+capitalize(active)).classList.add('print-target');
+            const target=document.getElementById('view'+capitalize(active));
+            if(!target){document.body.classList.remove('printing');return;}
+            target.classList.add('print-target');
             document.body.classList.add('printing');
             window.onafterprint=()=>{document.body.classList.remove('printing');document.querySelectorAll('main > section').forEach(el=>el.classList.remove('print-target'));window.onafterprint=null;};
             window.print();
@@ -1783,7 +1801,17 @@
                 const mergedEntries = { ...imported.entries, ...appState.entries };
                 const knownIds = new Set(appState.subjects.map(x => x.id));
                 const subjects = [...appState.subjects, ...imported.subjects.filter(x => !knownIds.has(x.id))];
-                appState = { ...appState, subjects, entries: mergedEntries };
+                const mergeById = (current, incoming) => {
+                    const map = new Map((incoming || []).map(item => [item.id, item]));
+                    (current || []).forEach(item => map.set(item.id, item));
+                    return [...map.values()];
+                };
+                appState = {
+                    ...appState, subjects, entries: mergedEntries,
+                    plannerTasks: mergeById(appState.plannerTasks, imported.plannerTasks),
+                    exams: mergeById(appState.exams, imported.exams),
+                    habits: mergeById(appState.habits, imported.habits)
+                };
                 persistState();
                 renderCurrentDate();
                 showToast('Backup merged and sealed on this device.');
