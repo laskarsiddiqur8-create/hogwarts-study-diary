@@ -362,6 +362,7 @@ textarea.lined-parchment,.lined-parchment{line-height:1.65!important;background-
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
+.journal-reader{background:rgba(4,8,20,.72);backdrop-filter:blur(18px);opacity:0;transition:opacity .28s ease}.journal-reader.is-open{opacity:1}.journal-reader-backdrop{background:rgba(4,8,20,.62)}.journal-reader-sheet{color:#f3f6ff;background:linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.075));border:1px solid rgba(235,241,255,.22);box-shadow:0 28px 100px rgba(0,0,0,.48);backdrop-filter:blur(34px) saturate(165%);transform:translateY(22px) scale(.985);transition:transform .42s cubic-bezier(.2,.8,.2,1)}.journal-reader.is-open .journal-reader-sheet{transform:translateY(0) scale(1)}.journal-read-content{min-height:190px;background:rgba(5,12,28,.32);border:1px solid rgba(230,238,255,.12);font-family:Georgia,serif}.journal-back-btn,.journal-edit-btn{background:rgba(255,255,255,.09);border:1px solid rgba(230,238,255,.17);color:#f5f7ff}.journal-save-btn{background:linear-gradient(115deg,var(--house-primary),var(--house-dark));color:white}.journal-card{cursor:pointer;transition:transform .25s ease,box-shadow .25s ease}.journal-card:hover{transform:translateY(-4px);box-shadow:0 18px 38px rgba(0,0,0,.22)}@media(max-width:640px){.journal-reader-sheet{margin:10px auto 100px;padding:20px;border-radius:24px}}
     </style>
 </head>
 <body data-house="gryffindor" class="antialiased selection:bg-amber-800 selection:text-amber-50">
@@ -816,6 +817,7 @@ textarea.lined-parchment,.lined-parchment{line-height:1.65!important;background-
         </div>
     </div>
 
+<div id="journalReader" class="journal-reader fixed inset-0 z-[60] hidden overflow-y-auto" aria-hidden="true"><div class="journal-reader-backdrop absolute inset-0" onclick="closeJournalEntry()"></div><section class="journal-reader-sheet relative mx-auto my-3 w-[calc(100%-20px)] max-w-3xl rounded-[28px] p-5 sm:p-8"><div class="flex items-center justify-between mb-6"><button type="button" onclick="closeJournalEntry()" class="journal-back-btn rounded-full px-4 py-2">← Journal</button><span class="text-xs uppercase opacity-60">Your memory</span><button id="journalEditButton" type="button" onclick="toggleJournalEdit(true)" class="journal-edit-btn rounded-full px-4 py-2">Edit</button></div><div id="journalReadPanel"><p id="journalReadDate" class="text-sm opacity-65 mb-2"></p><h2 id="journalReadTitle" class="text-3xl font-bold mb-5"></h2><div class="journal-read-content rounded-2xl p-5 mb-5"><p id="journalReadText" class="whitespace-pre-wrap leading-8"></p></div><div id="journalReadHighlightWrap" class="rounded-2xl p-4 mb-3 hidden"><p class="text-xs uppercase opacity-60 mb-1">A moment to remember</p><p id="journalReadHighlight" class="whitespace-pre-wrap"></p></div><div id="journalReadTomorrowWrap" class="rounded-2xl p-4 mb-3 hidden"><p class="text-xs uppercase opacity-60 mb-1">For tomorrow</p><p id="journalReadTomorrow" class="whitespace-pre-wrap"></p></div><p id="journalReadMood" class="text-sm opacity-65 mt-5"></p></div><form id="journalEditPanel" class="hidden" onsubmit="saveJournalEntry(event)"><p id="journalEditDate" class="text-sm opacity-65 mb-2"></p><label for="journalEditTitle">Entry title</label><input id="journalEditTitle" class="w-full p-3 mb-4" maxlength="120"><label for="journalEditText">Your entry</label><textarea id="journalEditText" rows="12" class="w-full p-4 mb-4"></textarea><label for="journalEditHighlight">A moment to remember</label><textarea id="journalEditHighlight" rows="3" class="w-full p-3 mb-4"></textarea><label for="journalEditTomorrow">For tomorrow</label><textarea id="journalEditTomorrow" rows="3" class="w-full p-3 mb-4"></textarea><label for="journalEditMood">Mood</label><input id="journalEditMood" class="w-full p-3 mb-5"><div class="flex justify-end gap-2"><button type="button" onclick="toggleJournalEdit(false)" class="journal-back-btn rounded-full px-5 py-3">Cancel</button><button type="submit" class="journal-save-btn rounded-full px-6 py-3">Save changes</button></div></form></section></div>
     <!-- Magical Toast Notification -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
         <div class="bg-[#2b1810] text-amber-100 border border-amber-400/60 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-heading">
@@ -1753,11 +1755,10 @@ textarea.lined-parchment,.lined-parchment{line-height:1.65!important;background-
                 const niceDate = dObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
                 const card = document.createElement('div');
-                card.className = 'bg-amber-50/60 border border-amber-900/25 rounded-xl p-4 hover:shadow-md hover:border-amber-800 transition cursor-pointer flex flex-col justify-between';
-                card.onclick = () => {
-                    jumpToDate(dateStr);
-                    switchView('daily');
-                };
+                card.className = 'journal-card bg-amber-50/60 border border-amber-900/25 rounded-xl p-4 hover:shadow-md hover:border-amber-800 transition cursor-pointer flex flex-col justify-between';
+                card.setAttribute('role','button'); card.setAttribute('tabindex','0');
+                card.onclick = () => openJournalEntry(dateStr);
+                card.onkeydown = (event) => { if(event.key === 'Enter' || event.key === ' '){event.preventDefault();openJournalEntry(dateStr);} };
 
                 card.innerHTML = `
                     <div>
@@ -1782,6 +1783,24 @@ textarea.lined-parchment,.lined-parchment{line-height:1.65!important;background-
         }
 
         // =========================================
+        let activeJournalDate = null;
+        function openJournalEntry(dateStr) {
+            const entry=appState.entries[dateStr]; if(!entry) return; activeJournalDate=dateStr;
+            const p=dateStr.split('-').map(Number); const formatted=new Date(p[0],p[1]-1,p[2]).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+            const put=(id,value)=>{document.getElementById(id).textContent=value||'';};
+            put('journalReadDate',formatted); put('journalEditDate',formatted); put('journalReadTitle',entry.title||'Untitled entry'); put('journalReadText',entry.diaryText||''); put('journalReadHighlight',entry.pensieveHighlight||''); put('journalReadTomorrow',entry.tomorrowPriority||''); put('journalReadMood','Mood · '+(entry.mood||'Not recorded'));
+            document.getElementById('journalReadHighlightWrap').classList.toggle('hidden',!entry.pensieveHighlight); document.getElementById('journalReadTomorrowWrap').classList.toggle('hidden',!entry.tomorrowPriority);
+            document.getElementById('journalEditTitle').value=entry.title||''; document.getElementById('journalEditText').value=entry.diaryText||''; document.getElementById('journalEditHighlight').value=entry.pensieveHighlight||''; document.getElementById('journalEditTomorrow').value=entry.tomorrowPriority||''; document.getElementById('journalEditMood').value=entry.mood||'';
+            toggleJournalEdit(false); const reader=document.getElementById('journalReader'); reader.classList.remove('hidden'); reader.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; requestAnimationFrame(()=>reader.classList.add('is-open'));
+        }
+        function toggleJournalEdit(editing) { document.getElementById('journalReadPanel').classList.toggle('hidden',editing); document.getElementById('journalEditPanel').classList.toggle('hidden',!editing); document.getElementById('journalEditButton').classList.toggle('hidden',editing); }
+        function saveJournalEntry(event) {
+            event.preventDefault(); if(!activeJournalDate||!appState.entries[activeJournalDate]) return; const e=appState.entries[activeJournalDate];
+            e.title=document.getElementById('journalEditTitle').value.trim(); e.diaryText=document.getElementById('journalEditText').value; e.pensieveHighlight=document.getElementById('journalEditHighlight').value.trim(); e.tomorrowPriority=document.getElementById('journalEditTomorrow').value.trim(); e.mood=document.getElementById('journalEditMood').value.trim()||e.mood||'Not recorded';
+            persistState(); renderArchives(); const date=activeJournalDate; openJournalEntry(date); showToast('Journal entry updated and saved.');
+        }
+        function closeJournalEntry() { const reader=document.getElementById('journalReader'); if(reader.classList.contains('hidden')) return; reader.classList.remove('is-open'); reader.setAttribute('aria-hidden','true'); document.body.style.overflow=''; setTimeout(()=>reader.classList.add('hidden'),300); activeJournalDate=null; }
+
         // CLIPBOARD & EXPORT UTILITIES
         // =========================================
         function copySummaryToClipboard() {
