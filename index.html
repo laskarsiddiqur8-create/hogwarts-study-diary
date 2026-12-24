@@ -371,7 +371,55 @@ textarea.lined-parchment,.lined-parchment{line-height:1.65!important;background-
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 .journal-reader{position:fixed;inset:0;z-index:100;background:linear-gradient(145deg,#0a1022 0%,#111d37 55%,#090f20 100%);padding:max(14px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom));overflow-y:auto;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .24s ease,visibility .24s ease}.journal-reader.is-open{opacity:1;visibility:visible;pointer-events:auto}.journal-reader-backdrop{display:none}.journal-reader-sheet{color:#f3f6ff;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.055));border:1px solid rgba(235,241,255,.22);box-shadow:0 28px 100px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(34px) saturate(165%);-webkit-backdrop-filter:blur(34px) saturate(165%);transform:translateY(28px) scale(.985);transition:transform .38s cubic-bezier(.2,.8,.2,1);min-height:calc(100dvh - 42px);margin:0 auto!important;padding:clamp(20px,5vw,38px)!important}.journal-reader.is-open .journal-reader-sheet{transform:translateY(0) scale(1)}.journal-read-content{min-height:190px;background:rgba(5,12,28,.32);border:1px solid rgba(230,238,255,.12);font-family:Georgia,serif}.journal-back-btn,.journal-edit-btn{background:rgba(255,255,255,.09);border:1px solid rgba(230,238,255,.17);color:#f5f7ff}.journal-save-btn{background:linear-gradient(115deg,var(--house-primary),var(--house-dark));color:white}.journal-card{cursor:pointer;transition:transform .25s ease,box-shadow .25s ease;touch-action:manipulation}.journal-card:active{transform:scale(.975)}.journal-card:hover{transform:translateY(-3px);box-shadow:0 18px 38px rgba(0,0,0,.22)}#toast{z-index:120!important}@media(max-width:640px){.journal-reader-sheet{border-radius:24px}.journal-read-content{min-height:150px}}
-    </style>
+    
+/* Universal glossy 3D finish for every colour theme */
+body[data-house] .house-accent-bg,
+body[data-house] .wax-seal,
+body[data-house] .ribbon-tab.active,
+body[data-house] .mood-btn.house-accent-bg{
+  color:#fff!important;
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--house-secondary) 82%,white) 0%,
+    color-mix(in srgb,var(--house-primary) 82%,white) 17%,
+    var(--house-primary) 48%,
+    color-mix(in srgb,var(--house-dark) 72%,var(--house-primary)) 78%,
+    var(--house-dark) 100%)!important;
+  border:1px solid color-mix(in srgb,var(--house-secondary) 70%,white)!important;
+  box-shadow:
+    0 8px 0 color-mix(in srgb,var(--house-dark) 78%,black),
+    0 13px 25px var(--house-glow),
+    inset 0 3px 5px rgba(255,255,255,.72),
+    inset 0 -4px 6px rgba(0,0,0,.20)!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.18);
+  transform:translateY(0);
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
+}
+body[data-house] .house-accent-bg:active,
+body[data-house] .wax-seal:active,
+body[data-house] .ribbon-tab.active:active,
+body[data-house] .mood-btn.house-accent-bg:active{
+  transform:translateY(3px);
+  box-shadow:0 4px 0 color-mix(in srgb,var(--house-dark) 78%,black),0 7px 15px var(--house-glow),inset 0 2px 4px rgba(255,255,255,.6)!important;
+}
+body[data-house] .house-accent-text{
+  color:var(--house-secondary)!important;
+  text-shadow:0 1px 12px var(--house-glow);
+}
+body[data-house] .house-border{border-color:var(--house-secondary)!important}
+body[data-house] header button[onclick^="setHouse("]{
+  border:1px solid rgba(255,255,255,.8)!important;
+  box-shadow:0 3px 0 rgba(0,0,0,.24),0 5px 12px var(--house-glow),inset 0 2px 4px rgba(255,255,255,.85),inset 0 -2px 3px rgba(0,0,0,.18)!important;
+  transform:translateY(0);
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+}
+body[data-house] header button[onclick^="setHouse("]:hover{
+  transform:translateY(-2px) scale(1.08);
+  filter:brightness(1.08);
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-house] .house-accent-bg,body[data-house] .wax-seal,body[data-house] .ribbon-tab.active,body[data-house] header button[onclick^="setHouse("]{transition:none}
+}
+</style>
 </head>
 <body data-house="gryffindor" class="antialiased selection:bg-amber-800 selection:text-amber-50">
 
